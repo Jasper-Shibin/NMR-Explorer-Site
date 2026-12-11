@@ -23805,10 +23805,13 @@ Actelion Java MolfileCreator 2.0
     const items = [];
     const p = state.pred;
     if (p && state.sim) for (const st of siteList()) {
-      let lo = Infinity, hi = -Infinity, ex = false;
+      let lo = Infinity, hi = -Infinity, ex = false, wmax = 0;
+      state.sim.freq.forEach((f, l) => {
+        if (st.groups.includes(state.sim.owner[l])) wmax = Math.max(wmax, state.sim.inten[l]);
+      });
       state.sim.freq.forEach((f, l) => {
         const o = state.sim.owner[l];
-        if (st.groups.includes(o)) {
+        if (st.groups.includes(o) && state.sim.inten[l] > 1e-3 * wmax) {
           lo = Math.min(lo, f);
           hi = Math.max(hi, f);
           ex = ex || p.groups[o].exchangeable;
