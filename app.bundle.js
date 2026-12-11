@@ -23484,7 +23484,12 @@ Actelion Java MolfileCreator 2.0
     ["styrene", "C=Cc1ccccc1"],
     ["2-butanone", "CCC(C)=O"],
     ["anisaldehyde", "COc1ccc(C=O)cc1"],
-    ["propan-1-ol", "CCCO"]
+    ["propan-1-ol", "CCCO"],
+    // 19F examples: clicking one also switches the nucleus to 19F
+    ["trifluorotoluene (\xB9\u2079F)", "FC(F)(F)c1ccccc1", "19F"],
+    ["fluorobenzene (\xB9\u2079F)", "Fc1ccccc1", "19F"],
+    ["2,2,2-trifluoroethanol (\xB9\u2079F)", "OCC(F)(F)F", "19F"],
+    ["fluoxetine (\xB9\u2079F)", "CNCCC(Oc1ccc(cc1)C(F)(F)F)c1ccccc1", "19F"]
   ];
   var state = {
     smiles: "",
@@ -24281,7 +24286,7 @@ Actelion Java MolfileCreator 2.0
     if (state.pred) {
       const p = state.pred;
       const name = EXAMPLES.find((x) => x[1] === smi);
-      $("molTitle").textContent = name ? name[0] : "Structure";
+      $("molTitle").textContent = name ? name[0].replace(" (\xB9\u2079F)", "") : "Structure";
       $("molInfo").textContent = `${p.formula} \xB7 M = ${p.mw.toFixed(2)} \xB7 ${p.nH} ${SYM()} \xB7 simulated in ${state.sim.ms.toFixed(0)} ms`;
       if (!p.groups.length) $("status").textContent = `This molecule has no ${SYM()} atoms, so its ${NUC_LABEL[state.nuc]} spectrum shows only the reference and any impurities.`;
     } else {
@@ -24314,10 +24319,15 @@ Actelion Java MolfileCreator 2.0
     return `${state.nuc} NMR (${f} MHz, ${state.solvent}) \u03B4 ${parts.join(", ")}. [simulated: NMR-Explorer]`;
   }
   function bind() {
-    $("examples").innerHTML = EXAMPLES.map(([n, s]) => `<button class="chip" data-smi="${esc(s)}">${esc(n)}</button>`).join("");
+    $("examples").innerHTML = EXAMPLES.map(([n, s, nuc]) => `<button class="chip" data-smi="${esc(s)}"${nuc ? ` data-nuc="${nuc}"` : ""}>${esc(n)}</button>`).join("");
     $("examples").addEventListener("click", (e) => {
       const b = e.target.closest("[data-smi]");
-      if (b) loadSmiles(b.dataset.smi);
+      if (!b) return;
+      loadSmiles(b.dataset.smi);
+      if (b.dataset.nuc && $("nuc").value !== b.dataset.nuc) {
+        $("nuc").value = b.dataset.nuc;
+        $("nuc").dispatchEvent(new Event("change"));
+      }
     });
     $("smilesForm").addEventListener("submit", (e) => {
       e.preventDefault();
