@@ -1,0 +1,9 @@
+# NMR-Explorer (test site)
+
+Interactive NMR teaching tool: 13 lessons with live plots and a SMILES/drawing → spectrum explorer. Runs fully in the browser.
+
+- Explorer: `index.html` · Lessons: `lessons.html`
+
+Contains information from nmrshiftdb2 (www.nmrshiftdb.org), used under the nmrshiftdb2 data licence (`data/NMRSHIFTDB2_DATA_LICENCE.md`); S. Kuhn, N. E. Schlörer, *Magn. Reson. Chem.* 2015, 53, 582. Solvent/impurity shifts: Fulmer et al., *Organometallics* 2010, 29, 2176. OpenChemLib (BSD-3, `vendor/openchemlib/LICENSE`). Code: MIT (`LICENSE`).
+
+This repository only holds the published site files.

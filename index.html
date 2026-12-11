@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NMR-Explorer</title>
+<meta name="claude:search" content="NMR-Explorer is an interactive 1H NMR spectrum explorer: type a SMILES, see the structure with labelled protons and a simulated spectrum with second-order effects. Add solvent residual, water, TMS and common impurity peaks with amount sliders, zoom into multiplets and see their splitting trees. It looks like a clean spectrometer printout with coloured impurity traces.">
+<style>
+/* VOICE everyday learning tool for chemists: calm, exact, instrument-like
+   IDEA a spectrometer printout: black trace on white chart paper, ppm axis running right to left
+   PICTURE the live spectrum, full width, with labelled peaks; structure beside it carries the same letters
+   COLOUR white paper, black ink, magnet blue for the sample and selection, one hue per impurity, grey for reference peaks
+   TYPE system sans (no web fonts, works offline), tabular numbers for shifts
+   LAYOUT laptop: controls bar, then structure | spectrum; below, multiplet zoom | sample & impurities | peak table. Phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1115);--ink:light-dark(#111318,#e9ebf0);--mute:light-dark(#5b6170,#9aa1b1);--rule:light-dark(#d9dce3,#2a2f3a);--panel:light-dark(#f6f7fa,#161a21);--blue:light-dark(#1747c9,#7aa2ff);--ref:light-dark(#8a8f9c,#7d8494);--warn:light-dark(#a24500,#ffb07a);--sel:light-dark(#e8eeff,#1d2a4a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;padding:14px max(2vw,16px) 6px}
+h1{font-size:26px;line-height:1.05;margin:0;letter-spacing:-.02em}
+h2{font-size:15px;margin:0 0 8px}
+.sub{color:var(--mute);font-size:13px}
+.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:end;padding:8px max(2vw,16px) 12px;border-bottom:1px solid var(--rule)}
+.bar label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--mute)}
+input,select,button{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:7px 9px;min-height:40px}
+input[type=range]{padding:0;border:0;min-height:32px;accent-color:var(--blue);width:150px}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+button{cursor:pointer;background:var(--panel)}
+button:hover{border-color:var(--blue)}
+#smiles{width:min(440px,90vw);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:13px;min-height:32px;padding:4px 9px;border-radius:16px}
+.val{font-variant-numeric:tabular-nums;color:var(--ink)}
+main{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:0;border-bottom:1px solid var(--rule)}
+#structWrap{border-right:1px solid var(--rule);padding:10px;display:flex;flex-direction:column;gap:6px}
+#struct{width:100%;height:280px}
+#structWrap .sub{min-height:20px}
+#specWrap{padding:8px 10px 6px;display:flex;flex-direction:column;gap:4px}
+#spec{width:100%;height:470px;touch-action:none;cursor:crosshair;user-select:none}
+#ovw{width:100%;height:46px;cursor:pointer}
+.tools{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:13px;color:var(--mute)}
+.tools button{min-height:32px;padding:3px 10px;font-size:14px}
+#readout{font-variant-numeric:tabular-nums;margin-left:auto;color:var(--ink)}
+.lower{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:0}
+.lower>section{padding:12px max(1.5vw,12px);border-right:1px solid var(--rule)}
+.lower>section:last-child{border-right:0}
+#mult{width:100%;height:260px}
+#jlist{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;margin-top:6px}
+#jlist input{width:70px;min-height:32px;padding:3px 6px;font-size:14px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:6px 0;border-bottom:1px solid var(--rule)}
+.row .nm{min-width:9em;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.row .nm input{min-height:20px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.warn{color:var(--warn);font-size:13px;margin-top:6px}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:5px 6px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{color:var(--mute);font-weight:500;font-size:13px}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td input{width:76px;min-height:30px;padding:2px 6px;font-size:14px;text-align:right}
+tr.selrow,tr.hovrow{background:var(--sel)}
+summary{cursor:pointer;padding:4px 0}
+tbody tr{cursor:pointer}
+.src{color:var(--mute);font-size:12px}
+#drawPanel{padding:10px max(2vw,16px);border-bottom:1px solid var(--rule)}
+#editor{width:100%;max-width:900px;height:420px;border:1px solid var(--rule);border-radius:6px;background:#fff}
+footer{padding:14px max(2vw,16px) 28px;color:var(--mute);font-size:13px;max-width:1100px}
+footer a{color:var(--blue)}
+#status{color:var(--warn)}
+svg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}#structWrap{border-right:0;border-bottom:1px solid var(--rule)}#struct{height:230px}.lower{grid-template-columns:minmax(0,1fr)}.lower>section{border-right:0;border-bottom:1px solid var(--rule)}#spec{height:330px}}
+@media(max-width:600px){input[type=range]{width:120px}table{font-size:13px}#spec{height:280px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>NMR-Explorer</h1>
+  <span class="sub">¹H spectrum from a SMILES or a drawing · runs fully in your browser · new to NMR? start with the <a href="lessons.html">lessons</a></span>
+</header>
+<div class="bar">
+  <label>SMILES
+    <form id="smilesForm" style="display:flex;gap:6px"><input id="smiles" spellcheck="false" autocomplete="off" value="CCOC(=O)/C=C/c1ccccc1"><button>Simulate</button><button type="button" id="drawBtn" aria-expanded="false">Draw</button></form>
+  </label>
+  <label>Examples <span class="chips" id="examples"></span></label>
+  <label>Nucleus <select id="nuc"><option value="1H" selected>¹H</option><option value="13C">¹³C</option><option value="19F">¹⁹F</option><option value="31P">³¹P</option></select></label>
+  <label>Solvent <select id="solvent"></select></label>
+  <label>Spectrometer (¹H) <span><input type="range" id="mhz" min="60" max="1200" step="20" value="400"> <span class="val" id="mhzV">400 MHz</span></span></label>
+  <label>Line width <span><input type="range" id="lw" min="0.2" max="5" step="0.1" value="0.8"> <span class="val" id="lwV">0.8 Hz</span></span></label>
+</div>
+<div id="drawPanel" hidden>
+  <div class="sub" style="padding:0 0 6px" id="drawHint">Draw or edit the molecule (hydrogens are added automatically), then press <b>Use this structure</b>.</div>
+  <div id="editor"></div>
+  <div class="row" style="border:0"><button id="drawUse">Use this structure</button><button id="drawCancel" type="button">Close</button><span class="sub" id="drawMsg"></span></div>
+</div>
+<main>
+  <div id="structWrap">
+    <h2 id="molTitle">Structure</h2>
+    <svg id="struct" role="img" aria-label="structure with proton labels"></svg>
+    <div class="sub" id="molInfo"></div>
+  </div>
+  <div id="specWrap">
+    <div class="tools">
+      <button id="zin" title="zoom in">+</button><button id="zout" title="zoom out">−</button><button id="zreset">Full</button>
+      <label><input type="checkbox" id="integ" checked> integrals</label>
+      <label><input type="checkbox" id="pick" checked> peak ppm</label>
+      <label>vertical ×<input type="range" id="yz" min="0" max="5" step="0.1" value="0" style="width:110px"><span class="val" id="yzV">1</span></label>
+      <label>noise <input type="range" id="noise" min="0" max="2" step="0.05" value="0" style="width:90px"></label>
+      <span id="readout">drag to zoom · wheel to zoom · double-click for full view</span>
+    </div>
+    <svg id="spec" role="img" aria-label="simulated 1H NMR spectrum"></svg>
+    <svg id="ovw" role="img" aria-label="overview of the full spectrum"></svg>
+    <div class="sub" id="nucNote" style="padding:4px 0"></div>
+    <div class="warn" id="exNote" style="padding:4px 0"></div>
+    <div class="sub" id="status"></div>
+  </div>
+</main>
+<div class="lower">
+  <section>
+    <h2 id="multTitle">Multiplet</h2>
+    <svg id="mult" role="img" aria-label="zoomed multiplet with splitting tree"></svg>
+    <div class="sub" id="multInfo">Click a peak or a letter on the structure.</div>
+    <div id="jlist"></div>
+  </section>
+  <section>
+    <h2>Sample: reference peaks and impurities</h2>
+    <div id="refs"></div>
+    <div class="row" style="border-bottom:0;padding-top:12px">
+      <select id="impSel" aria-label="impurity"></select><button id="impAdd">Add impurity</button><span class="sub" id="impNone"></span>
+      <label class="sub"><input type="radio" name="unit" value="mol" checked> mol %</label>
+      <label class="sub"><input type="radio" name="unit" value="wt"> wt %</label>
+      <label class="sub"><input type="radio" name="unit" value="eq"> equiv</label>
+    </div>
+    <form id="custForm" class="row" style="border-bottom:0;flex-wrap:wrap;gap:6px">
+      <span class="sub" style="width:100%">Your own reagents (starting materials, catalysts, by-products): shifts are predicted, like the product's.</span>
+      <input id="custSmi" placeholder="reagent SMILES, e.g. O=Cc1ccccc1" spellcheck="false" autocomplete="off" aria-label="reagent SMILES" style="flex:2 1 180px">
+      <input id="custName" placeholder="name (shown on the spectrum)" autocomplete="off" aria-label="reagent name" style="flex:1 1 120px">
+      <button>Add reagent</button><button type="button" id="custDraw">Draw</button>
+      <span class="sub" id="custMsg" style="width:100%"></span>
+    </form>
+    <div id="imps"></div>
+    <div id="overlap"></div>
+  </section>
+</div>
+<section style="padding:12px max(2vw,16px)">
+  <details id="predDetails"><summary><h2 style="display:inline">Predicted peak table</h2> <span class="sub">· optional: shows where each shift comes from; edit δ to override the prediction</span></summary>
+  <div class="tbl"><table class="stack"><thead><tr><th>Peak</th><th>δ (ppm)</th><th id="thN">H</th><th>Multiplicity</th><th>J (Hz)</th><th>Where δ comes from</th></tr></thead><tbody id="tbody"></tbody></table></div>
+  </details>
+  <div class="row" style="border:0"><button id="copyList">Copy peak list</button><button id="saveSvg">Download spectrum (SVG)</button><span class="sub" id="copyMsg"></span></div>
+</section>
+<footer>
+  Shifts (¹H, ¹³C, ¹⁹F, ³¹P): HOSE-code lookup in tables built from <a href="https://nmrshiftdb.nmr.uni-koeln.de/">nmrshiftdb2</a> (contains information from nmrshiftdb2, www.nmrshiftdb.org; nmrshiftdb2 data licence; S. Kuhn, N. E. Schlörer, <i>Magn. Reson. Chem.</i> 2015, 53, 582). J values: typical values by coupling type. Spectrum: full spin-Hamiltonian simulation for strongly coupled protons.
+  Solvent, water (HOD) and impurity shifts: G. R. Fulmer et al., <i>Organometallics</i> 2010, 29, 2176, Supporting Information Table S1 (54 compounds in 12 solvents); coupling constants the table does not list are typical values. Chemistry: <a href="https://github.com/cheminfo/openchemlib-js">OpenChemLib</a> (BSD-3). Code: MIT.
+  Predictions are estimates (typically ±0.2–0.3 ppm); diastereotopic CH₂ protons get one shared shift.
+</footer>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

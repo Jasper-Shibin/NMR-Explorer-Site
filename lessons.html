@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NMR-Explorer lessons</title>
+<meta name="claude:search" content="Eleven short interactive NMR lessons that build from nuclear spin and the Larmor frequency through chemical shift, integration, spin-spin coupling, splitting trees, quadrupolar nuclei, satellites, decoupling, resolution and second-order spectra to solvent and impurity peaks with a purity quiz. Each lesson has one live plot with sliders, a key equation in words and a try-this prompt.">
+<style>
+/* VOICE everyday learning: calm, exact, encouraging; one idea per lesson
+   IDEA a lab notebook of spectrometer printouts: each lesson is one page with its trace beside the note
+   PICTURE every lesson's live figure, large, beside its short text; lesson 1 opens with a precessing spin
+   COLOUR white paper, black ink, magnet blue for the thing you move, coral for what it couples to, grey for references
+   TYPE system sans, tabular numbers; equations set in a serif italic line of their own
+   LAYOUT laptop: a sticky row of lesson links, then each lesson as text | figure; phone: title, figure, controls, text */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1115);--ink:light-dark(#111318,#e9ebf0);--mute:light-dark(#5b6170,#9aa1b1);--rule:light-dark(#d9dce3,#2a2f3a);--panel:light-dark(#f6f7fa,#161a21);--blue:light-dark(#1747c9,#7aa2ff);--coral:light-dark(#d1495b,#ff8a99);--ref:light-dark(#8a8f9c,#7d8494);--good:light-dark(#1f7a3a,#7fd69a);--sel:light-dark(#e8eeff,#1d2a4a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+header{padding:18px max(4vw,16px) 8px;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline}
+h1{font-size:30px;line-height:1.05;margin:0;letter-spacing:-.02em}
+header a{color:var(--blue)}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule);padding:8px max(4vw,16px);display:flex;gap:6px;overflow-x:auto}
+nav a{flex:none;text-decoration:none;color:var(--ink);font-size:14px;padding:5px 10px;border:1px solid var(--rule);border-radius:16px;white-space:nowrap}
+nav a:hover{border-color:var(--blue);color:var(--blue)}
+.lesson{display:grid;grid-template-columns:minmax(0,0.85fr) minmax(0,1.15fr);gap:18px 36px;padding:clamp(24px,3.5vw,48px) max(4vw,16px);border-bottom:1px solid var(--rule)}
+.lesson:nth-of-type(even){background:var(--panel)}
+.lesson h2{font-size:26px;line-height:1.1;margin:0 0 10px;letter-spacing:-.01em}
+.num{color:var(--blue);font-variant-numeric:tabular-nums;margin-right:6px}
+.txt p{margin:0 0 10px;max-width:62ch}
+.eq{font:italic 19px/1.4 "Cambria","Georgia","Times New Roman",serif;margin:10px 0 4px;padding:8px 12px;border-left:3px solid var(--blue);background:var(--bg)}
+.eqnote{font-size:14px;color:var(--mute);margin:0 0 12px}
+.try{font-size:15px;margin:12px 0 0;padding:10px 12px;border:1px dashed var(--blue);border-radius:8px}
+.try b{color:var(--blue)}
+.fig{position:relative;min-height:300px}
+.fig svg{display:block;width:100%;height:300px}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-top:8px;font-size:14px;color:var(--mute)}
+.ctrl label{display:inline-flex;align-items:center;gap:6px}
+.read{font-variant-numeric:tabular-nums;color:var(--ink);font-size:15px;margin-top:6px}
+.big{font-size:28px;font-weight:700;color:var(--blue);font-variant-numeric:tabular-nums}
+input,select,button{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:6px 8px;min-height:38px}
+input[type=range]{padding:0;border:0;accent-color:var(--blue);width:150px;min-height:30px}
+input[type=number]{width:80px}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+button{cursor:pointer;background:var(--panel)}
+button:hover{border-color:var(--blue)}
+.v{font-variant-numeric:tabular-nums;color:var(--ink);min-width:4.5em;display:inline-block}
+.pascal{font-variant-numeric:tabular-nums;font-size:14px;text-align:center;line-height:1.7;margin-top:6px;color:var(--mute)}
+.pascal .on{color:var(--blue);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:13px;min-height:32px;padding:3px 10px;border-radius:16px}
+.ok{color:var(--good);font-weight:600}.bad{color:var(--coral);font-weight:600}
+footer{padding:18px max(4vw,16px) 32px;color:var(--mute);font-size:13px}
+footer a{color:var(--blue)}
+svg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+@media(max-width:900px){.lesson{grid-template-columns:minmax(0,1fr)}.fig{order:-1}.lesson h2{order:-2}}
+@media(max-width:600px){input[type=range]{width:120px}.fig svg{height:250px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header><h1>NMR, one idea at a time</h1><span>Thirteen short lessons with live plots · then try your own molecule in the <a href="index.html">spectrum explorer</a></span></header>
+<nav aria-label="lessons">
+  <a href="#spin">1 Spin</a><a href="#shift">2 Shift</a><a href="#integration">3 Integration</a><a href="#coupling">4 Coupling</a><a href="#trees">5 Trees</a><a href="#spin-above-half">6 Spin &gt; ½</a><a href="#satellites">7 Satellites</a><a href="#decoupling">8 Decoupling</a><a href="#resolution">9 Resolution</a><a href="#second-order">10 Second order</a><a href="#impurities">11 Impurities</a><a href="#equivalence">12 Equivalence</a><a href="#karplus">13 J and structure</a>
+</nav>
+
+<section class="lesson" id="spin">
+  <div class="txt">
+    <h2><span class="num">1</span>Spin and the magnet</h2>
+    <p>Many nuclei (¹H, ¹³C, ¹⁹F, ³¹P…) behave like tiny bar magnets: they have <b>spin</b>. In the strong field B₀ of the spectrometer they line up with or against the field, and the spin axis <b>precesses</b> around B₀ like a spinning top.</p>
+    <p>The precession frequency, the <b>Larmor frequency</b>, is what the spectrometer detects. It depends only on the nucleus and the field strength.</p>
+    <div class="eq">ν = γ B₀ / 2π</div>
+    <p class="eqnote">ν: Larmor frequency · γ: gyromagnetic ratio (a fixed property of each isotope) · B₀: field in tesla. A "400 MHz spectrometer" is named after the ¹H frequency in its magnet (9.4 T).</p>
+    <p>The two energy levels are very close, so only a few nuclei in every million are in excess in the lower level. That tiny excess is all the signal there is, which is why NMR needs strong magnets.</p>
+    <div class="try"><b>Try this:</b> switch from ¹H to ¹³C at the same field. The frequency drops to about a quarter, and the excess population shrinks too. Then pick ²H (I = 1): it has three energy levels instead of two.</div>
+  </div>
+  <div>
+    <div class="fig"><svg id="f1" role="img" aria-label="precessing nuclear spin and its energy levels"></svg></div>
+    <div class="ctrl"><label>Nucleus <select id="l1iso"></select></label><label>Field <input type="range" id="l1b" min="1.4" max="28.2" step="0.1" value="9.4"><span class="v" id="l1bv"></span></label></div>
+    <div class="read"><span class="big" id="l1nu"></span> <span id="l1pop"></span></div>
+  </div>
+</section>
+
+<section class="lesson" id="shift">
+  <div class="txt">
+    <h2><span class="num">2</span>Chemical shift</h2>
+    <p>Electrons around a nucleus create a small field that opposes B₀, so each proton feels a slightly different field depending on its surroundings. A proton with less electron density around it (next to O, a C=O or an aromatic ring) is <b>deshielded</b> and resonates at higher frequency.</p>
+    <p>The differences are only parts per million of the spectrometer frequency, so we report them in <b>ppm</b> relative to TMS. That makes shifts the same on every spectrometer.</p>
+    <div class="eq">δ (ppm) = (ν − ν<sub>TMS</sub>) / ν<sub>spectrometer</sub> × 10⁶</div>
+    <p class="eqnote">On a 400 MHz instrument, 1 ppm = 400 Hz; on 600 MHz, 1 ppm = 600 Hz.</p>
+    <div class="try"><b>Try this:</b> switch the axis to Hz and move the spectrometer slider: the peaks spread apart in Hz. Switch back to ppm: they don't move at all. Then drag "your proton" through the shift regions.</div>
+  </div>
+  <div>
+    <div class="fig"><svg id="f2" role="img" aria-label="spectrum showing chemical shift regions"></svg></div>
+    <div class="ctrl"><label>Spectrometer <input type="range" id="l2mhz" min="60" max="1200" step="20" value="400"><span class="v" id="l2mhzv"></span></label>
+      <label><input type="radio" name="l2u" value="ppm" checked> ppm axis</label><label><input type="radio" name="l2u" value="Hz"> Hz axis</label>
+      <label>Your proton δ <input type="range" id="l2d" min="0" max="12" step="0.05" value="4.1"><span class="v" id="l2dv"></span></label></div>
+    <div class="read" id="l2read"></div>
+  </div>
+</section>
+
+<section class="lesson" id="integration">
+  <div class="txt">
+    <h2><span class="num">3</span>Integration</h2>
+    <p>The <b>area</b> under a peak is proportional to the number of protons that make it. Each peak gets its own integral (the red S-shaped curve over it): the height it climbs tells you the ratio of protons, e.g. 2 : 3 : 3 for ethyl acetate.</p>
+    <p>Peak <b>height</b> is not a reliable count: a broader peak is lower, but its area is unchanged.</p>
+    <div class="eq">area ∝ number of nuclei</div>
+    <p class="eqnote">Integrals give ratios, not absolute numbers: you choose one peak as the reference (e.g. a CH₃ = 3H).</p>
+    <div class="try"><b>Try this:</b> broaden one peak with the slider. Its height falls a lot; its integral stays put. Change the molecule and read the ratios off the red curves. (Couplings are switched off here; they come in lesson 4.)</div>
+  </div>
+  <div>
+    <div class="fig"><svg id="f3" role="img" aria-label="spectrum with integral curve"></svg></div>
+    <div class="ctrl"><label>Molecule <select id="l3mol"></select></label><label>Broaden peak <select id="l3pk"></select></label><label>Width <input type="range" id="l3w" min="1" max="40" step="1" value="2"><span class="v" id="l3wv"></span></label></div>
+  </div>
+</section>
+
+<section class="lesson" id="coupling">
+  <div class="txt">
+    <h2><span class="num">4</span>Coupling to neighbours: the n+1 rule</h2>
+    <p>A proton feels the tiny magnets of protons on neighbouring atoms (usually 3 bonds away). Each neighbour is either "up" or "down", and each arrangement shifts the line a little. One neighbour gives two lines (a <b>doublet</b>), two neighbours give three (a <b>triplet</b>), and so on.</p>
+    <p>The line spacing is the <b>coupling constant J</b>, in Hz. The intensities count how many up/down arrangements give the same total, which is Pascal's triangle.</p>
+    <div class="eq">lines = n + 1 &nbsp;&nbsp; spacing = J (Hz)</div>
+    <p class="eqnote">n: number of equivalent neighbouring protons. Typical vicinal J ≈ 7 Hz.</p>
+    <div class="try"><b>Try this:</b> set 3 neighbours (a CH₃ next door): the 1 : 3 : 3 : 1 quartet of an ethyl CH₂. Count the arrangements above each line and compare with the triangle row.</div>
+  </div>
+  <div>
+    <div class="fig"><svg id="f4" role="img" aria-label="spin arrangements of neighbours and the resulting multiplet" style="height:340px"></svg></div>
+    <div class="ctrl"><label>Neighbours n <input type="number" id="l4n" min="0" max="6" value="2"></label><label>J <input type="range" id="l4j" min="0" max="20" step="0.1" value="7"><span class="v" id="l4jv"></span></label><span id="l4name" class="read"></span></div>
+    <div class="pascal" id="l4pas"></div>
+  </div>
+</section>
+
+<section class="lesson" id="trees">
+  <div class="txt">
+    <h2><span class="num">5</span>Successive coupling and splitting trees</h2>
+    <p>When a proton has two different kinds of neighbours, each kind splits the lines with its own J. The pattern is named largest J first: a <b>doublet of triplets (dt)</b> means a big doublet, each line split into a small triplet.</p>
+    <p>All couplings act at the same time. The tree is only a way of drawing it: applying the couplings in either order gives exactly the same lines.</p>
+    <div class="eq">lines = (n₁ + 1)(n₂ + 1) … when the J values differ</div>
+    <p class="eqnote">When J₁ = J₂ the lines overlap: a doublet of doublets with equal J is a 1 : 2 : 1 triplet.</p>
+    <div class="try"><b>Try this:</b> set J₁ = 12, J₂ = 3 (dt), then swap them (td). Press "apply J₂ first": the tree changes, the spectrum doesn't. Make J₁ = J₂ and watch a quartet appear.</div>
+  </div>
+  <div>
+    <div class="fig"><svg id="f5" role="img" aria-label="splitting tree and multiplet" style="height:340px"></svg></div>
+    <div class="ctrl">
+      <label>n₁ <input type="number" id="l5n1" min="0" max="4" value="1"></label><label>J₁ <input type="range" id="l5j1" min="0" max="20" step="0.1" value="12"><span class="v" id="l5j1v"></span></label>
+      <label>n₂ <input type="number" id="l5n2" min="0" max="4" value="2"></label><label>J₂ <input type="range" id="l5j2" min="0" max="20" step="0.1" value="3"><span class="v" id="l5j2v"></span></label>
+      <label><input type="checkbox" id="l5ord"> apply J₂ first</label></div>
+    <div class="read" id="l5name"></div>
+  </div>
+</section>
+
+<section class="lesson" id="spin-above-half">
+  <div class="txt">
+    <h2><span class="num">6</span>Coupling to nuclei with spin above ½</h2>
+    <p>A nucleus with spin I has 2I + 1 orientations, not two. Deuterium (I = 1) has three, so one D splits a signal into three equal lines (1 : 1 : 1). That is why the ¹³C signal of CDCl₃ is a 1 : 1 : 1 triplet, and why the residual peak of DMSO-d₆ (CHD₂) is a 1 : 2 : 3 : 2 : 1 quintet.</p>
+    <div class="eq">lines = 2nI + 1</div>
+    <p class="eqnote">For I = ½ this is the familiar n + 1. Quadrupolar nuclei (I &gt; ½) often relax fast and blur the pattern; see lesson 8.</p>
+    <div class="try"><b>Try this:</b> pick the presets. Then build the quintet by hand: n = 2, I = 1. Compare with n = 4, I = ½: same number of lines, different intensities.</div>
+  </div>
+  <div>
+    <div class="fig"><svg id="f6" role="img" aria-label="multiplet from coupling to spin I nuclei"></svg></div>
+    <div class="ctrl"><label>n <input type="number" id="l6n" min="0" max="6" value="2"></label><label>I <select id="l6i"></select></label><label>J <input type="range" id="l6j" min="0.5" max="80" step="0.5" value="2"><span class="v" id="l6jv"></span></label></div>
+    <div class="ctrl chips" id="l6pre"></div>
+    <div class="read" id="l6name"></div>
+  </div>
+</section>
+
+<section class="lesson" id="satellites">
+  <div class="txt">
+    <h2><span class="num">7</span>Satellites and natural abundance</h2>
+    <p>Only some isotopes are NMR-active. Only 1.1 % of carbon is ¹³C, so only 1.1 % of molecules show a ¹H–¹³C coupling. Their lines appear as small <b>satellites</b> either side of the main peak. The rest of the molecules give the uncoupled peak.</p>
+    <p>For metals like Pt (33.8 % ¹⁹⁵Pt) or Sn (two active isotopes, ¹¹⁷Sn and ¹¹⁹Sn) the satellites are big and easy to spot. They identify the element and its J.</p>
+    <div class="eq">satellite share of the signal = 1 − (1 − p)ⁿ</div>
+    <p class="eqnote">p: natural abundance of the active isotope · n: number of such positions in the molecule.</p>
+    <div class="try"><b>Try this:</b> choose ¹⁹⁵Pt and slide the abundance from 0 to 100 %: a singlet with satellites becomes a doublet. Choose Sn: two pairs of satellites with slightly different J. Raise n to 2 to see molecules with two active nuclei.</div>
+  </div>
+  <div>
+    <div class="fig"><svg id="f7" role="img" aria-label="peak with satellites"></svg></div>
+    <div class="ctrl"><label>Isotope <select id="l7iso"></select></label><label>abundance <input type="range" id="l7p" min="0" max="100" step="0.1" value="33.8"><span class="v" id="l7pv"></span></label>
+      <label>J <input type="range" id="l7j" min="5" max="1200" step="1" value="60"><span class="v" id="l7jv"></span></label><label>positions n <input type="number" id="l7n" min="1" max="4" value="1"></label>
+      <label>main doublet J <input type="range" id="l7m" min="0" max="20" step="0.1" value="0"><span class="v" id="l7mv"></span></label></div>
+    <div class="read" id="l7read"></div>
+  </div>
+</section>
+
+<section class="lesson" id="decoupling">
+  <div class="txt">
+    <h2><span class="num">8</span>Decoupling and quadrupolar collapse</h2>
+    <p><b>Decoupling</b> irradiates a nucleus so its spin flips very fast. Its neighbours then only see the average, and the splitting disappears. Routine ¹³C spectra are ¹H-decoupled for this reason.</p>
+    <p>Quadrupolar nuclei (¹⁴N, ¹¹B, ²H, Cl, Br…) can do this to themselves. They relax quickly, so their spin state flips on its own. When the flipping rate k is much larger than the coupling (in s⁻¹ vs 2πJ), the multiplet collapses into one line. Most N–H couplings are invisible for this reason; the ¹⁴N triplet of NH₄⁺ is a rare exception.</p>
+    <div class="eq">collapse when k ≫ 2πJ</div>
+    <p class="eqnote">The same maths describes chemical exchange (OH protons, rotating amides).</p>
+    <div class="try"><b>Try this:</b> start slow (sharp 1 : 1 : 1 triplet), then speed up the relaxation: the lines broaden, merge and sharpen into one. Tick "decouple" for the instant version.</div>
+  </div>
+  <div>
+    <div class="fig"><svg id="f8" role="img" aria-label="multiplet collapsing with fast relaxation"></svg></div>
+    <div class="ctrl"><label>Coupled nucleus <select id="l8i"></select></label><label>J <input type="range" id="l8j" min="5" max="100" step="1" value="50"><span class="v" id="l8jv"></span></label>
+      <label>relaxation rate k <input type="range" id="l8k" min="-1" max="5" step="0.05" value="0"><span class="v" id="l8kv"></span></label><label><input type="checkbox" id="l8dec"> decouple</label></div>
+    <div class="read" id="l8read"></div>
+  </div>
+</section>
+
+<section class="lesson" id="resolution">
+  <div class="txt">
+    <h2><span class="num">9</span>Resolution: when can you see a splitting?</h2>
+    <p>Two lines are only seen as two if they are further apart than their width. Line width comes from relaxation, shimming and the sample. A small coupling (1–2 Hz) easily hides inside a broad peak.</p>
+    <p>A bigger magnet helps with shifts but <b>not with J</b>. Peaks with different δ move apart (in Hz) as the field grows, but a coupling stays the same number of Hz on every instrument.</p>
+    <div class="eq">resolved roughly when separation &gt; line width</div>
+    <p class="eqnote">Noise makes it harder still: a weak line must stand above the noise to be seen.</p>
+    <div class="try"><b>Try this:</b> in "coupling" mode raise the field: nothing changes. Switch to "two shifts": the field separates them. Add noise and broaden the lines until the pair disappears.</div>
+  </div>
+  <div>
+    <div class="fig"><svg id="f9" role="img" aria-label="two close lines with adjustable width and noise"></svg></div>
+    <div class="ctrl"><label><input type="radio" name="l9m" value="J" checked> coupling J = 1.5 Hz</label><label><input type="radio" name="l9m" value="d"> two shifts Δδ = 0.01 ppm</label>
+      <label>Spectrometer <input type="range" id="l9mhz" min="60" max="1200" step="20" value="300"><span class="v" id="l9mhzv"></span></label>
+      <label>Line width <input type="range" id="l9w" min="0.2" max="6" step="0.1" value="1"><span class="v" id="l9wv"></span></label><label>Noise <input type="range" id="l9n" min="0" max="20" step="0.5" value="0"></label></div>
+    <div class="read" id="l9read"></div>
+  </div>
+</section>
+
+<section class="lesson" id="second-order">
+  <div class="txt">
+    <h2><span class="num">10</span>When first order breaks: second-order spectra</h2>
+    <p>The n + 1 rule assumes the shift difference Δν (in Hz) is much larger than J. When Δν/J gets small, the two multiplets lean towards each other (<b>roofing</b>), inner lines grow, outer lines shrink, and extra lines can appear. In the limit Δν = 0 the coupling becomes invisible: the protons are equivalent.</p>
+    <p>Because Δν in Hz grows with the field, a spectrum that is messy at 60 MHz can be first order at 600 MHz.</p>
+    <div class="eq">first order when Δν / J ≳ 10</div>
+    <p class="eqnote">Spin systems are named by letters: AX (far apart), AB (close), A₂X₃ (an ethyl group far from its partner)…</p>
+    <div class="try"><b>Try this:</b> with AB, slide Δδ towards 0 and watch the quartet "roof" and finally collapse. Choose A₂B₃ (an ethyl group) and lower the field to 60 MHz. The dashed line is what the n + 1 rule would predict.</div>
+  </div>
+  <div>
+    <div class="fig"><svg id="f10" role="img" aria-label="AB spin system changing from first to second order"></svg></div>
+    <div class="ctrl"><label>System <select id="l10s"><option value="1,1">AB</option><option value="2,1">A₂B</option><option value="2,2">A₂B₂</option><option value="2,3">A₂B₃ (ethyl)</option></select></label>
+      <label>Δδ <input type="range" id="l10d" min="0" max="0.5" step="0.002" value="0.08"><span class="v" id="l10dv"></span></label><label>J <input type="range" id="l10j" min="0" max="20" step="0.1" value="7"><span class="v" id="l10jv"></span></label>
+      <label>Spectrometer <input type="range" id="l10mhz" min="60" max="1200" step="20" value="300"><span class="v" id="l10mhzv"></span></label></div>
+    <div class="read" id="l10read"></div>
+  </div>
+</section>
+
+<section class="lesson" id="impurities">
+  <div class="txt">
+    <h2><span class="num">11</span>Solvents, impurities and purity</h2>
+    <p>Real spectra contain more than your compound: TMS at 0 ppm, the residual protons of the deuterated solvent (CHCl₃ at 7.26 in CDCl₃), water, and leftover work-up solvents. Their positions are tabulated (Fulmer et al. 2010), so you can recognise them.</p>
+    <p>Integrals also tell you <b>how much</b> impurity there is. Divide each integral by its number of protons, then compare.</p>
+    <div class="eq">mol % = (I<sub>imp</sub> / n<sub>imp</sub>) ÷ (I<sub>cmpd</sub> / n<sub>cmpd</sub>) × 100</div>
+    <p class="eqnote">I: integral · n: number of protons in that peak. For wt %, multiply each mole amount by its molar mass.</p>
+    <div class="try"><b>Try this:</b> the sample below is methyl benzoate in CDCl₃ with a hidden amount of one impurity. Find the impurity peak, read the integrals (OCH₃ is set to 3.00) and enter the mol %. Then press "new sample".</div>
+  </div>
+  <div>
+    <div class="fig"><svg id="f11" role="img" aria-label="methyl benzoate spectrum with an unknown impurity"></svg></div>
+    <div class="ctrl"><label>Your answer <input type="number" id="l11ans" step="0.1" min="0" max="100"> mol %</label><button id="l11chk">Check</button><button id="l11new">New sample</button><label><input type="checkbox" id="l11lab"> show labels</label></div>
+    <div class="read" id="l11read"></div>
+  </div>
+</section>
+
+<section class="lesson" id="equivalence">
+  <div class="txt">
+    <h2><span class="num">12</span>Equivalent or not?</h2>
+    <p>Protons in the same environment give one signal. To find out whether two protons are equivalent, use the <b>replace-one-H test</b>: replace each one by a dummy group Z in turn and compare the two products.</p>
+    <p><b>Identical</b> products: the protons are equivalent. <b>Mirror images</b> (enantiomers): still equivalent in a normal solvent. <b>Diastereomers</b>: the protons are <b>diastereotopic</b>. They have different shifts and split each other. This happens to a CH₂ group whenever the molecule has a stereocentre.</p>
+    <div class="eq">same product or mirror image → one signal · diastereomer → two signals</div>
+    <p class="eqnote">Equal shifts are not the whole story. Protons that are chemically equivalent but couple differently to a neighbour are not <i>magnetically</i> equivalent, and the n + 1 rule then fails (see 4-chloroanisole).</p>
+    <div class="try"><b>Try this:</b> in 2-butanol, click Hₐ, then H<sub>b</sub>. Tick "pretend equivalent" to see the textbook quintet-like pattern, then untick it and widen the shift difference. Switch to ethyl acetate and 4-chloroanisole and compare the Z products.</div>
+  </div>
+  <div>
+    <div class="fig"><svg id="f12" style="height:380px" role="img" aria-label="structure with clickable protons, replace-one-H test and spectrum"></svg></div>
+    <div class="ctrl"><label>Molecule <select id="l12x"><option value="butanol">2-butanol (CH₂ next to a stereocentre)</option><option value="etoac">ethyl acetate (CH₂, no stereocentre)</option><option value="para">4-chloroanisole (para ring)</option></select></label>
+      <label id="l12eql"><input type="checkbox" id="l12eq"> <span id="l12eqt"></span></label>
+      <label id="l12dl">Hₐ/H<sub>b</sub> shift difference <input type="range" id="l12d" min="0" max="0.15" step="0.005" value="0.05"><span class="v" id="l12dv"></span></label></div>
+    <div class="read" id="l12read"></div>
+  </div>
+</section>
+
+<section class="lesson" id="karplus">
+  <div class="txt">
+    <h2><span class="num">13</span>What J tells you about structure</h2>
+    <p>The size of a coupling depends on geometry. For protons on neighbouring carbons (³J), it depends on the <b>dihedral angle</b> φ between the two C–H bonds, as seen looking down the C–C bond. This is the Karplus curve: large near 180°, almost zero near 90°.</p>
+    <div class="eq">³J ≈ A cos²φ + B cosφ + C</div>
+    <p class="eqnote">Typical A = 7.8, B = −1.1, C = 1.4 Hz. Electronegative groups lower the values a little.</p>
+    <p>The same idea gives ranges worth remembering:</p>
+    <p>Alkenes: <b>trans</b> 12–18 Hz · <b>cis</b> 6–12 Hz · geminal (=CH₂) 0–3 Hz.<br>Benzene rings: <b>ortho</b> 7–9 Hz · <b>meta</b> 1–3 Hz · <b>para</b> 0–1 Hz.<br>Cyclohexanes: <b>axial–axial</b> 8–12 Hz · axial–equatorial and equatorial–equatorial 2–5 Hz.</p>
+    <div class="try"><b>Try this:</b> turn the back carbon and watch the doublet open and close. Use the buttons to jump to the chair-cyclohexane angles. In the <a href="index.html">explorer</a>, compare ethyl cinnamate's alkene doublets (J ≈ 16 Hz, trans).</div>
+  </div>
+  <div>
+    <div class="fig"><svg id="f13" role="img" aria-label="Newman projection, Karplus curve and the resulting doublet"></svg></div>
+    <div class="ctrl"><label>Dihedral angle φ <input type="range" id="l13p" min="0" max="180" step="1" value="60"><span class="v" id="l13pv"></span></label>
+      <button class="chip" data-phi="60">gauche, ax–eq (60°)</button><button class="chip" data-phi="180">anti, ax–ax (180°)</button><button class="chip" data-phi="90">90°</button></div>
+    <div class="read" id="l13read"></div>
+  </div>
+</section>
+
+<footer>
+  NMR-Explorer lessons · simulations run in your browser (first-order patterns, exact spin-Hamiltonian for lesson 10, exchange line shapes for lesson 8). Isotope data: IUPAC 2001 (Harris et al.). Solvent and impurity shifts: Fulmer et al., <i>Organometallics</i> 2010, 29, 2176 (to be re-checked before release). Inspired by and extending E. D. Doidge, <i>J. Chem. Educ.</i> 2025, 102, 4519. Code: MIT.
+</footer>
+<script type="module" src="js/lessons.js"></script>
+</body>
+</html>
