@@ -1,4 +1,4 @@
-window.__NMRX_HOSE=window.__NMRX_HOSE||{};(function(){var f=window.fetch;window.fetch=function(u){var m=/data\/hose_(\w+)\.json$/.exec(String(u));if(m&&window.__NMRX_HOSE[m[1]]){var d=window.__NMRX_HOSE[m[1]];return Promise.resolve({ok:true,json:function(){return Promise.resolve(d);}});}return f?f.apply(this,arguments):Promise.reject(new Error('offline'));};})();
+window.OCL_RESOURCES_URL=window.OCL_RESOURCES_URL||'vendor/openchemlib/resources.json';window.__NMRX_HOSE=window.__NMRX_HOSE||{};(function(){var f=window.fetch;window.fetch=function(u){var s=String(u);if(/resources\.json$/.test(s)&&typeof window.__NMRX_RES==='string'){var t=window.__NMRX_RES;return Promise.resolve({ok:true,status:200,text:function(){return Promise.resolve(t);},json:function(){return Promise.resolve(JSON.parse(t));}});}var m=/data\/hose_(\w+)\.json$/.exec(s);if(m&&window.__NMRX_HOSE[m[1]]){var d=window.__NMRX_HOSE[m[1]];return Promise.resolve({ok:true,json:function(){return Promise.resolve(d);}});}return f?f.apply(this,arguments):Promise.reject(new Error('offline'));};})();
 (() => {
   // nmr/js/spin.js
   function binom(n, k) {

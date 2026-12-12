@@ -71,6 +71,11 @@ footer a{color:var(--blue)}
 svg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
 @media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}#structWrap{border-right:0;border-bottom:1px solid var(--rule)}#struct{height:230px}.lower{grid-template-columns:minmax(0,1fr)}.lower>section{border-right:0;border-bottom:1px solid var(--rule)}#spec{height:330px}}
 @media(max-width:600px){input[type=range]{width:120px}table{font-size:13px}#spec{height:280px}}
+.twodGrid{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:12px;align-items:start}
+#struct2{width:100%;height:260px}
+#twod{width:100%;height:540px}
+#exp2d .chip[aria-pressed=true]{border-color:var(--blue);color:var(--blue);font-weight:600}
+@media(max-width:900px){.twodGrid{grid-template-columns:minmax(0,1fr)}#struct2{height:200px}#twod{height:420px}}
 </style>
 </head>
 <body>
@@ -142,6 +147,18 @@ svg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
     <div id="overlap"></div>
   </section>
 </div>
+<section id="twodSec" style="padding:12px max(2vw,16px);border-bottom:1px solid var(--rule)">
+  <h2 style="display:inline">2D spectra</h2> <span class="sub">· predicted from the same shifts and couplings; click a cross peak to see the atoms it links</span>
+  <div class="chips" id="exp2d" role="group" aria-label="2D experiment" style="margin:8px 0">
+    <button class="chip" data-k="cosy" aria-pressed="true">COSY</button><button class="chip" data-k="hsqc" aria-pressed="false">HSQC</button><button class="chip" data-k="hmbc" aria-pressed="false">HMBC</button><button class="chip" data-k="noesy" aria-pressed="false">NOESY (qualitative)</button>
+  </div>
+  <div class="twodGrid">
+    <svg id="struct2" role="img" aria-label="structure with the atoms of the selected cross peak highlighted"></svg>
+    <svg id="twod" role="img" aria-label="2D correlation map"></svg>
+  </div>
+  <div class="read" id="twodInfo" style="margin-top:6px"></div>
+  <div class="sub" id="twodNote" style="margin-top:4px"></div>
+</section>
 <section style="padding:12px max(2vw,16px)">
   <details id="predDetails"><summary><h2 style="display:inline">Predicted peak table</h2> <span class="sub">· optional: shows where each shift comes from; edit δ to override the prediction</span></summary>
   <div class="tbl"><table class="stack"><thead><tr><th>Peak</th><th>δ (ppm)</th><th id="thN">H</th><th>Multiplicity</th><th>J (Hz)</th><th>Where δ comes from</th></tr></thead><tbody id="tbody"></tbody></table></div>
@@ -153,6 +170,6 @@ svg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
   Solvent, water (HOD) and impurity shifts: G. R. Fulmer et al., <i>Organometallics</i> 2010, 29, 2176, Supporting Information Table S1 (54 compounds in 12 solvents); coupling constants the table does not list are typical values. Chemistry: <a href="https://github.com/cheminfo/openchemlib-js">OpenChemLib</a> (BSD-3). Code: MIT.
   Predictions are estimates (typically ±0.2–0.3 ppm); diastereotopic CH₂ protons get one shared shift.
 </footer>
-<script defer src="app.bundle.js?v=mxj7r4gw"></script>
+<script defer src="app.bundle.js?v=mxk8wboc"></script>
 </body>
 </html>

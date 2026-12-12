@@ -1,4 +1,4 @@
-window.__NMRX_HOSE=window.__NMRX_HOSE||{};(function(){var f=window.fetch;window.fetch=function(u){var m=/data\/hose_(\w+)\.json$/.exec(String(u));if(m&&window.__NMRX_HOSE[m[1]]){var d=window.__NMRX_HOSE[m[1]];return Promise.resolve({ok:true,json:function(){return Promise.resolve(d);}});}return f?f.apply(this,arguments):Promise.reject(new Error('offline'));};})();
+window.OCL_RESOURCES_URL=window.OCL_RESOURCES_URL||'vendor/openchemlib/resources.json';window.__NMRX_HOSE=window.__NMRX_HOSE||{};(function(){var f=window.fetch;window.fetch=function(u){var s=String(u);if(/resources\.json$/.test(s)&&typeof window.__NMRX_RES==='string'){var t=window.__NMRX_RES;return Promise.resolve({ok:true,status:200,text:function(){return Promise.resolve(t);},json:function(){return Promise.resolve(JSON.parse(t));}});}var m=/data\/hose_(\w+)\.json$/.exec(s);if(m&&window.__NMRX_HOSE[m[1]]){var d=window.__NMRX_HOSE[m[1]];return Promise.resolve({ok:true,json:function(){return Promise.resolve(d);}});}return f?f.apply(this,arguments):Promise.reject(new Error('offline'));};})();
 (() => {
   var __defProp = Object.defineProperty;
   var __typeError = (msg) => {
@@ -22607,6 +22607,7 @@ Actelion Java MolfileCreator 2.0
       groups.push({
         members,
         parents,
+        hAtoms: members.map((i) => H[i]),
         n: members.length,
         delta: s.delta,
         sd: s.sd,
@@ -23046,6 +23047,132 @@ Actelion Java MolfileCreator 2.0
       y[p] = s;
     }
     return y;
+  }
+
+  // nmr/js/twod.js
+  var import_meta2 = {};
+  var KINDS = {
+    cosy: { name: "COSY", y: "1H", what: "protons that are coupled through 2\u20133 bonds (from the predicted J values)" },
+    hsqc: { name: "HSQC (edited)", y: "13C", what: "each proton and the carbon it is bonded to (CH and CH\u2083 positive, CH\u2082 negative)" },
+    hmbc: { name: "HMBC", y: "13C", what: "protons and carbons 2\u20133 bonds away (one-bond peaks suppressed)" },
+    noesy: { name: "NOESY (qualitative)", y: "1H", what: "protons close in space (under about 4.5 \xC5) in low-energy shapes from a quick conformer search" }
+  };
+  var carbonGroupOf = (pC) => {
+    const m = /* @__PURE__ */ new Map();
+    pC.groups.forEach((g, k) => g.members.forEach((a) => m.set(a, k)));
+    return m;
+  };
+  function correlations(kind, p1, pC, confs) {
+    const m = p1.mol, G = p1.groups, peaks = [];
+    const add = (pk) => {
+      const same = peaks.find((q) => Math.abs(q.x - pk.x) < 1e-6 && Math.abs(q.y - pk.y) < 1e-6 && q.sign === pk.sign);
+      if (same) {
+        same.I = Math.max(same.I, pk.I);
+        return;
+      }
+      peaks.push(pk);
+    };
+    const lab = (g) => g.label + (g.exchangeable ? "*" : "");
+    if (kind === "cosy" || kind === "noesy") {
+      G.forEach((g) => add({ x: g.delta, y: g.delta, I: 1, sign: 1, diag: true, a: g.parents, b: g.parents, ga: g.label, gb: g.label, text: `diagonal: ${lab(g)} (${g.delta.toFixed(2)} ppm)` }));
+    }
+    if (kind === "cosy") {
+      for (let i = 0; i < G.length; i++) for (let j = i + 1; j < G.length; j++) {
+        const J = Math.abs(p1.J[i][j]);
+        if (J < 1 || Math.abs(G[i].delta - G[j].delta) < 1e-4) continue;
+        const I = Math.min(1, 0.25 + J / 9);
+        const t = `${lab(G[i])} \u2194 ${lab(G[j])}: coupled, J \u2248 ${J.toFixed(1)} Hz`;
+        add({ x: G[i].delta, y: G[j].delta, I, sign: 1, a: G[i].parents, b: G[j].parents, ga: G[i].label, gb: G[j].label, text: t });
+        add({ x: G[j].delta, y: G[i].delta, I, sign: 1, a: G[j].parents, b: G[i].parents, ga: G[j].label, gb: G[i].label, text: t });
+      }
+    }
+    if (kind === "hsqc" || kind === "hmbc") {
+      const cg = carbonGroupOf(pC);
+      for (const g of G) {
+        if (g.exchangeable) continue;
+        const a = g.parents[0];
+        if (m.getAtomicNo(a) !== 6) continue;
+        if (kind === "hsqc") {
+          const k = cg.get(a);
+          if (k == null) continue;
+          const nH = m.getAllHydrogens(a);
+          add({
+            x: g.delta,
+            y: pC.groups[k].delta,
+            I: 1,
+            sign: nH === 2 ? -1 : 1,
+            a: g.parents,
+            b: pC.groups[k].members,
+            ga: g.label,
+            text: `${lab(g)} (${g.delta.toFixed(2)}) on a CH${nH > 1 ? nH : ""} carbon at ${pC.groups[k].delta.toFixed(1)} ppm${nH === 2 ? " (CH\u2082: negative)" : ""}`
+          });
+        } else {
+          pC.groups.forEach((c) => {
+            let best = 99;
+            for (const b of c.members) if (b !== a) best = Math.min(best, m.getPathLength(a, b));
+            if (best !== 1 && best !== 2) return;
+            if (c.members.includes(a) && best > 2) return;
+            const nb = best + 1;
+            add({
+              x: g.delta,
+              y: c.delta,
+              I: nb === 3 ? 1 : 0.6,
+              sign: 1,
+              a: g.parents,
+              b: c.members,
+              ga: g.label,
+              text: `${lab(g)} (${g.delta.toFixed(2)}) \u2192 carbon at ${c.delta.toFixed(1)} ppm, ${nb} bonds (${nb}J)`
+            });
+          });
+        }
+      }
+    }
+    if (kind === "noesy" && confs && confs.length) {
+      const dist = (cf, h1, h2) => Math.hypot(cf[3 * h1] - cf[3 * h2], cf[3 * h1 + 1] - cf[3 * h2 + 1], cf[3 * h1 + 2] - cf[3 * h2 + 2]);
+      for (let i = 0; i < G.length; i++) for (let j = i + 1; j < G.length; j++) {
+        if (G[i].exchangeable || G[j].exchangeable) continue;
+        let s6 = 0, rmin = 99;
+        for (const cf of confs) for (const h1 of G[i].hAtoms) for (const h2 of G[j].hAtoms) {
+          const r = dist(cf, h1, h2);
+          s6 += r ** -6;
+          rmin = Math.min(rmin, r);
+        }
+        s6 /= confs.length * G[i].hAtoms.length * G[j].hAtoms.length;
+        const reff = s6 ** (-1 / 6);
+        if (reff > 4.5) continue;
+        const I = Math.min(1, 0.2 + (2.5 / reff) ** 6);
+        const t = `${lab(G[i])} \u2194 ${lab(G[j])}: close in space, average \u2248 ${reff.toFixed(1)} \xC5 (shortest ${rmin.toFixed(1)} \xC5)`;
+        add({ x: G[i].delta, y: G[j].delta, I, sign: 1, a: G[i].parents, b: G[j].parents, ga: G[i].label, gb: G[j].label, text: t });
+        add({ x: G[j].delta, y: G[i].delta, I, sign: 1, a: G[j].parents, b: G[i].parents, ga: G[j].label, gb: G[i].label, text: t });
+      }
+    }
+    return peaks;
+  }
+  var resourcesReady = null;
+  async function conformers(OCL, molH, n = 12) {
+    if (!resourcesReady) {
+      const url = globalThis.OCL_RESOURCES_URL || new URL("../vendor/openchemlib/resources.json", import_meta2.url).href;
+      resourcesReady = fetch(url).then((r) => {
+        if (!r.ok) throw new Error("resources " + r.status);
+        return r.text();
+      }).then((t) => OCL.Resources.register(t));
+    }
+    await resourcesReady;
+    const gen = new OCL.ConformerGenerator(17);
+    const mol = molH.getCompactCopy();
+    if (!gen.initializeConformers(mol, { strategy: OCL.ConformerGenerator.STRATEGY_LIKELY_RANDOM, maxTorsionSets: 4 * n })) return [];
+    const out = [], N = molH.getAllAtoms();
+    for (const c of gen.molecules()) {
+      const cf = new Float64Array(3 * N);
+      for (let i = 0; i < N; i++) {
+        cf[3 * i] = c.getAtomX(i);
+        cf[3 * i + 1] = c.getAtomY(i);
+        cf[3 * i + 2] = c.getAtomZ(i);
+      }
+      out.push(cf);
+      if (out.length >= n) break;
+    }
+    return out;
   }
 
   // nmr/data/solvents.js
@@ -23512,7 +23639,10 @@ Actelion Java MolfileCreator 2.0
     sim: null,
     table: null,
     nuc: "1H",
-    tables: {}
+    tables: {},
+    exp2d: "cosy",
+    pk2: null,
+    cache2d: {}
   };
   var colorCounter = 0;
   var F0 = () => state.mhz * (XNUC[state.nuc]?.gamma || 1);
@@ -24021,10 +24151,9 @@ Actelion Java MolfileCreator 2.0
     const [vh, vl] = state.view;
     svg.innerHTML = `<rect width="${W}" height="${H}" fill="${col.panel}"/><rect x="${X(vh)}" y="1" width="${Math.max(2, X(vl) - X(vh))}" height="${H - 2}" fill="${col.sel}" stroke="${col.blue}"/><path d="${bucketPath(xs, tot, X, Y)}" fill="none" stroke="${col.ink}" stroke-width="0.8"/>`;
   }
-  function drawStruct() {
-    const svg = $("struct");
+  function drawStruct(svg = $("struct"), opt = {}) {
     const W = svg.clientWidth, H = svg.clientHeight;
-    const p = state.pred;
+    const p = opt.pred || state.pred;
     const col = C();
     if (!p || !W) {
       svg.innerHTML = "";
@@ -24053,12 +24182,23 @@ Actelion Java MolfileCreator 2.0
     let s = "";
     const selAtoms = /* @__PURE__ */ new Set();
     const hov = /* @__PURE__ */ new Set();
-    if (state.sel) p.groups.forEach((g) => {
-      if (g.label === state.sel) g.parents.forEach((a) => selAtoms.add(a));
-    });
-    if (state.hover) p.groups.forEach((g) => {
-      if (g.label === state.hover) g.parents.forEach((a) => hov.add(a));
-    });
+    if (opt.hl) {
+      for (const a of opt.hl.b) if (!opt.hl.a.includes(a)) {
+        const [x, y] = P(a);
+        s += `<circle cx="${x}" cy="${y}" r="${BL * 0.42}" fill="${col.sel}" stroke="${IMP_COLORS[0]}" stroke-width="2"/>`;
+      }
+      for (const a of opt.hl.a) {
+        const [x, y] = P(a);
+        s += `<circle cx="${x}" cy="${y}" r="${BL * 0.42}" fill="${col.sel}" stroke="${col.blue}" stroke-width="2"/>`;
+      }
+    } else {
+      if (state.sel) p.groups.forEach((g) => {
+        if (g.label === state.sel) g.parents.forEach((a) => selAtoms.add(a));
+      });
+      if (state.hover) p.groups.forEach((g) => {
+        if (g.label === state.hover) g.parents.forEach((a) => hov.add(a));
+      });
+    }
     for (const a of selAtoms) {
       const [x, y] = P(a);
       s += `<circle cx="${x}" cy="${y}" r="${BL * 0.42}" fill="${col.sel}" stroke="${col.blue}" stroke-width="1.5"/>`;
@@ -24272,6 +24412,7 @@ Actelion Java MolfileCreator 2.0
     drawMult();
     drawTable();
     drawImps();
+    draw2D();
   }
   function loadSmiles(smi) {
     state.smiles = smi;
@@ -24297,6 +24438,157 @@ Actelion Java MolfileCreator 2.0
       $("molInfo").textContent = "";
     }
     redrawAll();
+  }
+  function data2D(kind) {
+    const smi = state.smiles, c = state.cache2d;
+    if (c.smi !== smi) {
+      for (const k of Object.keys(c)) delete c[k];
+      c.smi = smi;
+      state.pk2 = null;
+    }
+    if (!smi) return null;
+    try {
+      if (!c.p1) c.p1 = state.nuc === "1H" && state.pred ? state.pred : predict(BUt, state.table, smi);
+      if (!c.sim || c.mhz !== state.mhz) {
+        c.sim = simulate(c.p1.groups.map((g) => ({ nu: g.delta * state.mhz, n: g.n })), c.p1.J);
+        c.mhz = state.mhz;
+      }
+    } catch {
+      return null;
+    }
+    const need = KINDS[kind].y === "13C";
+    if (need && !c.pC) {
+      if (!state.tables["13C"]) {
+        if (!c.loadingC) {
+          c.loadingC = true;
+          fetch("data/hose_13C.json").then((r) => r.json()).then((j) => {
+            state.tables["13C"] = j.table;
+          }).catch(() => {
+            state.tables["13C"] = {};
+          }).finally(() => draw2D());
+        }
+        return { wait: "Loading the \xB9\xB3C shift table\u2026" };
+      }
+      c.pC = predictX(BUt, state.tables["13C"], smi, "13C");
+    }
+    if (kind === "noesy" && !c.confs) {
+      if (!c.loadingConf) {
+        c.loadingConf = true;
+        conformers(BUt, c.p1.molH, 12).then((cf) => {
+          if (state.cache2d.smi === smi) state.cache2d.confs = cf;
+        }).catch((e) => {
+          if (state.cache2d.smi === smi) {
+            state.cache2d.confs = [];
+            state.cache2d.confErr = String(e.message || e);
+          }
+        }).finally(() => draw2D());
+      }
+      return { wait: "Building 3D shapes of the molecule\u2026" };
+    }
+    return c;
+  }
+  function draw2D() {
+    const svg = $("twod");
+    if (!svg) return;
+    const W = svg.clientWidth, H = svg.clientHeight, col = C(), kind = state.exp2d, K = KINDS[kind];
+    document.querySelectorAll("#exp2d button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.k === kind)));
+    if (!W || !H) return;
+    const d = data2D(kind);
+    const msg = (t) => {
+      svg.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" font-size="14" fill="${col.mute}">${esc(t)}</text>`;
+      drawStruct($("struct2"), { pred: state.cache2d.p1, hl: { a: [], b: [] } });
+    };
+    if (!d) {
+      msg("Enter a molecule to see its 2D spectra.");
+      return;
+    }
+    if (d.wait) {
+      msg(d.wait);
+      return;
+    }
+    const p1 = d.p1, peaks = correlations(kind, p1, d.pC, d.confs);
+    const yC = K.y === "13C";
+    const hs = p1.groups.map((g) => g.delta);
+    if (!hs.length) {
+      msg("This molecule has no protons, so it has no \xB9H 2D spectra.");
+      return;
+    }
+    let xhi = Math.max(...hs) + 0.5, xlo = Math.min(...hs) - 0.5;
+    if (xhi - xlo < 2) {
+      const mid = (xhi + xlo) / 2;
+      xhi = mid + 1;
+      xlo = mid - 1;
+    }
+    let yhi = xhi, ylo = xlo;
+    if (yC) {
+      const cs = d.pC.groups.map((g) => g.delta);
+      yhi = Math.max(...cs) + 8;
+      ylo = Math.min(...cs) - 8;
+      if (kind === "hsqc") {
+        const used = peaks.map((q) => q.y);
+        if (used.length) {
+          yhi = Math.max(...used) + 10;
+          ylo = Math.min(...used) - 10;
+        }
+      }
+    }
+    const M2 = { l: 70, r: 64, t: 70, b: 40 };
+    const pw = W - M2.l - M2.r, ph = H - M2.t - M2.b;
+    const X = (v) => M2.l + (xhi - v) / (xhi - xlo) * pw;
+    const Y = (v) => M2.t + (v - ylo) / (yhi - ylo) * ph;
+    let s = `<rect width="${W}" height="${H}" fill="${col.bg}"/><rect x="${M2.l}" y="${M2.t}" width="${pw}" height="${ph}" fill="none" stroke="${col.rule}"/>`;
+    const tx = niceStep((xhi - xlo) / Math.max(3, Math.floor(pw / 70))), dx = Math.max(0, -Math.floor(Math.log10(tx) + 1e-9));
+    for (let t = Math.ceil(xlo / tx) * tx; t <= xhi + 1e-9; t += tx) {
+      const x = X(t);
+      s += `<line x1="${x}" x2="${x}" y1="${M2.t}" y2="${M2.t + ph}" stroke="${col.rule}" stroke-dasharray="2 4"/><text x="${x}" y="${M2.t + ph + 16}" text-anchor="middle" font-size="12" fill="${col.ink}">${t.toFixed(dx)}</text>`;
+    }
+    const ty = niceStep((yhi - ylo) / Math.max(3, Math.floor(ph / 50))), dy = Math.max(0, -Math.floor(Math.log10(ty) + 1e-9));
+    for (let t = Math.ceil(ylo / ty) * ty; t <= yhi + 1e-9; t += ty) {
+      const y = Y(t);
+      s += `<line x1="${M2.l}" x2="${M2.l + pw}" y1="${y}" y2="${y}" stroke="${col.rule}" stroke-dasharray="2 4"/><text x="${M2.l + pw + 6}" y="${y + 4}" font-size="12" fill="${col.ink}">${t.toFixed(dy)}</text>`;
+    }
+    s += `<text x="${M2.l + pw}" y="${H - 4}" text-anchor="end" font-size="12" fill="${col.mute}">\u03B4 \xB9H (ppm)</text>`;
+    s += `<text transform="translate(${W - 6},${M2.t + ph / 2}) rotate(90)" text-anchor="middle" font-size="12" fill="${col.mute}">\u03B4 ${yC ? "\xB9\xB3C" : "\xB9H"} (ppm)</text>`;
+    const sim = d.sim, fw = Math.max(state.lw, 1);
+    const n = Math.min(6e3, Math.round((xhi - xlo) * state.mhz / (fw / 3))), xsP = Array.from({ length: n + 1 }, (_, i) => xlo + (xhi - xlo) * i / n);
+    const yH = lineshape(xsP.map((v) => v * state.mhz), sim.freq, sim.inten, fw);
+    const ymH = Math.max(...yH, 1e-9);
+    s += `<path d="${xsP.map((v, i) => (i ? "L" : "M") + X(v).toFixed(1) + "," + (M2.t - 6 - yH[i] / ymH * (M2.t - 14)).toFixed(1)).join("")}" fill="none" stroke="${col.ink}" stroke-width="1.1"/>`;
+    const nY = yC ? 1500 : n, ysP = Array.from({ length: nY + 1 }, (_, i) => ylo + (yhi - ylo) * i / nY);
+    if (yC) {
+      const cg = d.pC.groups, nmax = Math.max(...cg.map((g) => g.n), 1);
+      for (const g of cg) if (g.delta > ylo && g.delta < yhi) s += `<line x1="${M2.l - 6}" x2="${M2.l - 6 - g.n / nmax * (M2.l - 18)}" y1="${Y(g.delta)}" y2="${Y(g.delta)}" stroke="${col.ink}" stroke-width="1.5"/>`;
+    } else {
+      const ysP2 = Array.from({ length: n + 1 }, (_, i) => ylo + (yhi - ylo) * i / n);
+      const side = lineshape(ysP2.map((v) => v * state.mhz), sim.freq, sim.inten, fw);
+      const ymS = Math.max(...side, 1e-9);
+      s += `<path d="${ysP2.map((v, i) => (i ? "L" : "M") + (M2.l - 6 - side[i] / ymS * (M2.l - 14)).toFixed(1) + "," + Y(v).toFixed(1)).join("")}" fill="none" stroke="${col.ink}" stroke-width="1.1"/>`;
+    }
+    if (!yC) s += `<line x1="${X(Math.max(xlo, ylo))}" y1="${Y(Math.max(xlo, ylo))}" x2="${X(Math.min(xhi, yhi))}" y2="${Y(Math.min(xhi, yhi))}" stroke="${col.rule}"/>`;
+    const neg = IMP_COLORS[0];
+    peaks.forEach((q, i) => {
+      const x = X(q.x), y = Y(q.y), r = 3 + 6 * Math.sqrt(q.I), c = q.diag ? col.mute : q.sign < 0 ? neg : col.blue;
+      const sel = state.pk2 === i;
+      for (const f of [1, 0.66, 0.33]) s += `<ellipse cx="${x}" cy="${y}" rx="${r * f * 1.15}" ry="${r * f}" fill="${f === 0.33 ? c : "none"}" stroke="${c}" stroke-width="${sel ? 2.2 : 1.2}"/>`;
+      if (sel) s += `<circle cx="${x}" cy="${y}" r="${r + 7}" fill="none" stroke="${col.ink}" stroke-dasharray="3 2"/>`;
+      s += `<circle cx="${x}" cy="${y}" r="${Math.max(10, r + 3)}" fill="transparent" data-pk="${i}" style="cursor:pointer"><title>${esc(q.text)}</title></circle>`;
+    });
+    const seen = /* @__PURE__ */ new Set();
+    for (const g of p1.groups) {
+      if (seen.has(g.label)) continue;
+      seen.add(g.label);
+      s += `<text x="${X(g.delta)}" y="${M2.t + 13}" text-anchor="middle" font-size="11" font-weight="700" fill="${col.blue}">${esc(g.label)}</text>`;
+    }
+    svg.innerHTML = s;
+    svg._peaks = peaks;
+    const pk = state.pk2 != null ? peaks[state.pk2] : null;
+    drawStruct($("struct2"), { pred: p1, hl: pk ? { a: pk.a, b: pk.b } : { a: [], b: [] } });
+    const nCross = peaks.filter((q) => !q.diag).length;
+    $("twodInfo").innerHTML = pk ? `<b>${esc(pk.text)}</b>` : `${nCross} cross peak${nCross === 1 ? "" : "s"}. Click one to see which atoms it connects.`;
+    let note = `${K.name} shows ${K.what}. Positions come from the predicted shifts; contour sizes are only a guide.`;
+    if (kind === "noesy") note += d.confs && d.confs.length ? ` Based on ${d.confs.length} conformer${d.confs.length === 1 ? "" : "s"}. Real NOE intensities also depend on molecular tumbling, mixing time and which shapes are populated; small molecules can give weak or even zero NOE at some fields (ROESY avoids this).` : ` No 3D shapes could be built${state.cache2d.confErr ? " (" + esc(state.cache2d.confErr) + ")" : ""}.`;
+    if (kind === "hsqc" || kind === "hmbc") note += " OH and NH protons are left out.";
+    $("twodNote").innerHTML = note;
   }
   function select(label) {
     state.sel = state.sel === label ? null : label;
@@ -24512,6 +24804,19 @@ Actelion Java MolfileCreator 2.0
       state.view = [p + w / 2, p - w / 2];
       drawSpec();
     });
+    $("exp2d").addEventListener("click", (ev) => {
+      const b = ev.target.closest("[data-k]");
+      if (!b) return;
+      state.exp2d = b.dataset.k;
+      state.pk2 = null;
+      draw2D();
+    });
+    $("twod").addEventListener("click", (ev) => {
+      const t = ev.target.closest("[data-pk]");
+      const i = t ? +t.dataset.pk : null;
+      state.pk2 = state.pk2 === i ? null : i;
+      draw2D();
+    });
     $("struct").addEventListener("click", (ev) => {
       const t = ev.target.closest("[data-site]");
       if (t) select(t.dataset.site);
@@ -24706,10 +25011,12 @@ Actelion Java MolfileCreator 2.0
       drawSpec();
       drawStruct();
       drawMult();
+      draw2D();
     });
     ro.observe($("spec"));
     ro.observe($("struct"));
     ro.observe($("mult"));
+    ro.observe($("twod"));
     matchMedia("(prefers-color-scheme: dark)").addEventListener("change", redrawAll);
     new MutationObserver(redrawAll).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
   }
