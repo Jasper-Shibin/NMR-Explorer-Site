@@ -24118,7 +24118,7 @@ Actelion Java MolfileCreator 2.0
         }
       }
     }
-    s += `<line id="cross" x1="-10" x2="-10" y1="${top - 10}" y2="${H - M.b}" stroke="${col.blue}" stroke-width="0.7" opacity="0.6"/><rect id="zbox" x="0" y="${top - 10}" width="0" height="${H - top - M.b + 10}" fill="${col.blue}" opacity="0.12"/>`;
+    s += `<line id="crossH" x1="${M.l}" x2="${W - M.r}" y1="-10" y2="-10" stroke="${col.blue}" stroke-width="0.7" opacity="0.6"/><line id="cross" x1="-10" x2="-10" y1="${top - 10}" y2="${H - M.b}" stroke="${col.blue}" stroke-width="0.7" opacity="0.6"/><rect id="zbox" x="0" y="${top - 10}" width="0" height="${H - top - M.b + 10}" fill="${col.blue}" opacity="0.12"/>`;
     svg.innerHTML = s;
     const exShown = cands.some((c) => c.ex);
     $("exNote").innerHTML = exShown ? "<b>*</b> OH, NH or water (HOD) peak. Its position varies with concentration, temperature and pH (and water content), it is often broad, and in CD\u2083OD or D\u2082O it can exchange with deuterium and disappear. Do not use it alone to identify a compound." : "";
@@ -24532,6 +24532,9 @@ Actelion Java MolfileCreator 2.0
         }
       }
     }
+    const v2 = state.view2d;
+    if (v2 && v2.kind === kind && v2.smi === state.smiles) ({ xhi, xlo, yhi, ylo } = v2);
+    else state.view2d = null;
     const M2 = { l: 70, r: 64, t: 70, b: 40 };
     const pw = W - M2.l - M2.r, ph = H - M2.t - M2.b;
     const X = (v) => M2.l + (xhi - v) / (xhi - xlo) * pw;
@@ -24567,6 +24570,7 @@ Actelion Java MolfileCreator 2.0
     if (!yC) s += `<line x1="${X(Math.max(xlo, ylo))}" y1="${Y(Math.max(xlo, ylo))}" x2="${X(Math.min(xhi, yhi))}" y2="${Y(Math.min(xhi, yhi))}" stroke="${col.rule}"/>`;
     const neg = IMP_COLORS[0];
     peaks.forEach((q, i) => {
+      if (q.x > xhi || q.x < xlo || q.y > yhi || q.y < ylo) return;
       const x = X(q.x), y = Y(q.y), r = 3 + 6 * Math.sqrt(q.I), c = q.diag ? col.mute : q.sign < 0 ? neg : col.blue;
       const sel = state.pk2 === i;
       for (const f of [1, 0.66, 0.33]) s += `<ellipse cx="${x}" cy="${y}" rx="${r * f * 1.15}" ry="${r * f}" fill="${f === 0.33 ? c : "none"}" stroke="${c}" stroke-width="${sel ? 2.2 : 1.2}"/>`;
@@ -24575,12 +24579,13 @@ Actelion Java MolfileCreator 2.0
     });
     const seen = /* @__PURE__ */ new Set();
     for (const g of p1.groups) {
-      if (seen.has(g.label)) continue;
+      if (seen.has(g.label) || g.delta > xhi || g.delta < xlo) continue;
       seen.add(g.label);
       s += `<text x="${X(g.delta)}" y="${M2.t + 13}" text-anchor="middle" font-size="11" font-weight="700" fill="${col.blue}">${esc(g.label)}</text>`;
     }
-    svg.innerHTML = s;
+    svg.innerHTML = s + `<rect id="zoomBox" x="0" y="0" width="0" height="0" fill="${col.blue}" fill-opacity="0.12" stroke="${col.blue}" stroke-dasharray="4 3" visibility="hidden"/><g id="hair2" visibility="hidden" pointer-events="none"><line id="hairX" y1="4" y2="${M2.t + ph}" stroke="${col.blue}" stroke-width="0.8" opacity="0.7"/><line id="hairY" x1="4" x2="${M2.l + pw}" stroke="${col.blue}" stroke-width="0.8" opacity="0.7"/><text id="hairT" font-size="12" fill="${col.ink}" paint-order="stroke" stroke="${col.bg}" stroke-width="4"></text></g>`;
     svg._peaks = peaks;
+    svg._map = { M2, pw, ph, xhi, xlo, yhi, ylo };
     const pk = state.pk2 != null ? peaks[state.pk2] : null;
     drawStruct($("struct2"), { pred: p1, hl: pk ? { a: pk.a, b: pk.b } : { a: [], b: [] } });
     const nCross = peaks.filter((q) => !q.diag).length;
@@ -24732,6 +24737,11 @@ Actelion Java MolfileCreator 2.0
         cross.setAttribute("x1", x);
         cross.setAttribute("x2", x);
       }
+      const ch = $("crossH"), yy = ev.clientY - spec.getBoundingClientRect().top;
+      if (ch) {
+        ch.setAttribute("y1", yy);
+        ch.setAttribute("y2", yy);
+      }
       let yv = 0, best = 1e9;
       lastPlot.xs.forEach((p, i) => {
         const d = Math.abs(p - ppm);
@@ -24760,6 +24770,17 @@ Actelion Java MolfileCreator 2.0
         const x0 = Math.min(drag.x, x);
         zb.setAttribute("x", x0);
         zb.setAttribute("width", Math.abs(x - drag.x));
+      }
+    });
+    spec.addEventListener("pointerleave", () => {
+      const c1 = $("cross"), c2 = $("crossH");
+      if (c1) {
+        c1.setAttribute("x1", -10);
+        c1.setAttribute("x2", -10);
+      }
+      if (c2) {
+        c2.setAttribute("y1", -10);
+        c2.setAttribute("y2", -10);
       }
     });
     spec.addEventListener("pointerup", (ev) => {
@@ -24809,8 +24830,101 @@ Actelion Java MolfileCreator 2.0
       if (!b) return;
       state.exp2d = b.dataset.k;
       state.pk2 = null;
+      state.view2d = null;
       draw2D();
     });
+    {
+      const svg2 = $("twod");
+      let drag2 = null, dragged = false;
+      const toPpm = (ev) => {
+        const r = svg2.getBoundingClientRect(), m = svg2._map;
+        if (!m) return null;
+        const px = ev.clientX - r.left, py = ev.clientY - r.top;
+        return { px, py, x: m.xhi - (px - m.M2.l) / m.pw * (m.xhi - m.xlo), y: m.ylo + (py - m.M2.t) / m.ph * (m.yhi - m.ylo), inside: px >= m.M2.l && px <= m.M2.l + m.pw && py >= m.M2.t && py <= m.M2.t + m.ph };
+      };
+      const setView = (v) => {
+        state.view2d = { ...v, kind: state.exp2d, smi: state.smiles };
+        draw2D();
+      };
+      svg2.addEventListener("pointerdown", (ev) => {
+        const p = toPpm(ev);
+        if (!p || !p.inside || ev.button !== 0) return;
+        drag2 = p;
+        dragged = false;
+      });
+      const hair = (p) => {
+        const g = $("hair2");
+        if (!g) return;
+        if (!p || !p.inside) {
+          g.setAttribute("visibility", "hidden");
+          return;
+        }
+        const m = svg2._map, yC = KINDS[state.exp2d].y === "13C";
+        $("hairX").setAttribute("x1", p.px);
+        $("hairX").setAttribute("x2", p.px);
+        $("hairY").setAttribute("y1", p.py);
+        $("hairY").setAttribute("y2", p.py);
+        const t = $("hairT"), right = p.px > m.M2.l + m.pw - 170;
+        t.setAttribute("x", p.px + (right ? -8 : 8));
+        t.setAttribute("y", p.py - 8);
+        t.setAttribute("text-anchor", right ? "end" : "start");
+        t.textContent = `\u03B4H ${p.x.toFixed(2)} \xB7 ${yC ? "\u03B4C " + p.y.toFixed(1) : "\u03B4H " + p.y.toFixed(2)} ppm`;
+        g.setAttribute("visibility", "visible");
+      };
+      svg2.addEventListener("pointerleave", () => hair(null));
+      svg2.addEventListener("pointermove", (ev) => {
+        if (!drag2) {
+          hair(toPpm(ev));
+          return;
+        }
+        const p = toPpm(ev);
+        if (!p) return;
+        hair(p);
+        if (!dragged && (Math.abs(p.px - drag2.px) > 5 || Math.abs(p.py - drag2.py) > 5)) {
+          dragged = true;
+          try {
+            svg2.setPointerCapture(ev.pointerId);
+          } catch {
+          }
+        }
+        const b = $("zoomBox");
+        if (!b || !dragged) return;
+        b.setAttribute("x", Math.min(p.px, drag2.px));
+        b.setAttribute("y", Math.min(p.py, drag2.py));
+        b.setAttribute("width", Math.abs(p.px - drag2.px));
+        b.setAttribute("height", Math.abs(p.py - drag2.py));
+        b.setAttribute("visibility", "visible");
+      });
+      svg2.addEventListener("pointerup", (ev) => {
+        if (!drag2) return;
+        const p = toPpm(ev), d0 = drag2;
+        drag2 = null;
+        if (!dragged || !p) return;
+        const m = svg2._map, wide = Math.abs(p.px - d0.px) > 5, tall = Math.abs(p.py - d0.py) > 5;
+        setView({ xhi: wide ? Math.max(p.x, d0.x) : m.xhi, xlo: wide ? Math.min(p.x, d0.x) : m.xlo, yhi: tall ? Math.max(p.y, d0.y) : m.yhi, ylo: tall ? Math.min(p.y, d0.y) : m.ylo });
+      });
+      svg2.addEventListener("dblclick", () => {
+        state.view2d = null;
+        draw2D();
+      });
+      svg2.addEventListener("wheel", (ev) => {
+        const p = toPpm(ev);
+        if (!p || !p.inside) return;
+        ev.preventDefault();
+        const m = svg2._map, f = ev.deltaY < 0 ? 0.8 : 1.25;
+        setView({ xhi: p.x + (m.xhi - p.x) * f, xlo: p.x - (p.x - m.xlo) * f, yhi: p.y + (m.yhi - p.y) * f, ylo: p.y - (p.y - m.ylo) * f });
+      }, { passive: false });
+      svg2.addEventListener("click", (ev) => {
+        if (dragged) {
+          ev.stopImmediatePropagation();
+          dragged = false;
+        }
+      }, true);
+      $("full2d").addEventListener("click", () => {
+        state.view2d = null;
+        draw2D();
+      });
+    }
     $("twod").addEventListener("click", (ev) => {
       const t = ev.target.closest("[data-pk]");
       const i = t ? +t.dataset.pk : null;

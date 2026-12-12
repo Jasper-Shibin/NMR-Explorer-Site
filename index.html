@@ -73,7 +73,7 @@ svg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
 @media(max-width:600px){input[type=range]{width:120px}table{font-size:13px}#spec{height:280px}}
 .twodGrid{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:12px;align-items:start}
 #struct2{width:100%;height:260px}
-#twod{width:100%;height:540px}
+#twod{width:100%;height:540px;touch-action:none;cursor:crosshair;user-select:none}
 #exp2d .chip[aria-pressed=true]{border-color:var(--blue);color:var(--blue);font-weight:600}
 @media(max-width:900px){.twodGrid{grid-template-columns:minmax(0,1fr)}#struct2{height:200px}#twod{height:420px}}
 </style>
@@ -151,6 +151,7 @@ svg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
   <h2 style="display:inline">2D spectra</h2> <span class="sub">· predicted from the same shifts and couplings; click a cross peak to see the atoms it links</span>
   <div class="chips" id="exp2d" role="group" aria-label="2D experiment" style="margin:8px 0">
     <button class="chip" data-k="cosy" aria-pressed="true">COSY</button><button class="chip" data-k="hsqc" aria-pressed="false">HSQC</button><button class="chip" data-k="hmbc" aria-pressed="false">HMBC</button><button class="chip" data-k="noesy" aria-pressed="false">NOESY (qualitative)</button>
+    <button class="chip" id="full2d" style="margin-left:12px">Full view</button><span class="sub" style="align-self:center">drag a box to zoom · wheel to zoom · double-click for full view</span>
   </div>
   <div class="twodGrid">
     <svg id="struct2" role="img" aria-label="structure with the atoms of the selected cross peak highlighted"></svg>
@@ -170,6 +171,6 @@ svg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
   Solvent, water (HOD) and impurity shifts: G. R. Fulmer et al., <i>Organometallics</i> 2010, 29, 2176, Supporting Information Table S1 (54 compounds in 12 solvents); coupling constants the table does not list are typical values. Chemistry: <a href="https://github.com/cheminfo/openchemlib-js">OpenChemLib</a> (BSD-3). Code: MIT.
   Predictions are estimates (typically ±0.2–0.3 ppm); diastereotopic CH₂ protons get one shared shift.
 </footer>
-<script defer src="app.bundle.js?v=mxk8wboc"></script>
+<script defer src="app.bundle.js?v=mxk94ihg"></script>
 </body>
 </html>
