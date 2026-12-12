@@ -23050,19 +23050,17 @@ Actelion Java MolfileCreator 2.0
   }
 
   // nmr/js/twod.js
-  var import_meta2 = {};
   var KINDS = {
     cosy: { name: "COSY", y: "1H", what: "protons that are coupled through 2\u20133 bonds (from the predicted J values)" },
     hsqc: { name: "HSQC (edited)", y: "13C", what: "each proton and the carbon it is bonded to (CH and CH\u2083 positive, CH\u2082 negative)" },
-    hmbc: { name: "HMBC", y: "13C", what: "protons and carbons 2\u20133 bonds away (one-bond peaks suppressed)" },
-    noesy: { name: "NOESY (qualitative)", y: "1H", what: "protons close in space (under about 4.5 \xC5) in low-energy shapes from a quick conformer search" }
+    hmbc: { name: "HMBC", y: "13C", what: "protons and carbons 2\u20133 bonds away (one-bond peaks suppressed)" }
   };
   var carbonGroupOf = (pC) => {
     const m = /* @__PURE__ */ new Map();
     pC.groups.forEach((g, k) => g.members.forEach((a) => m.set(a, k)));
     return m;
   };
-  function correlations(kind, p1, pC, confs) {
+  function correlations(kind, p1, pC) {
     const m = p1.mol, G = p1.groups, peaks = [];
     const add = (pk) => {
       const same = peaks.find((q) => Math.abs(q.x - pk.x) < 1e-6 && Math.abs(q.y - pk.y) < 1e-6 && q.sign === pk.sign);
@@ -23073,14 +23071,14 @@ Actelion Java MolfileCreator 2.0
       peaks.push(pk);
     };
     const lab = (g) => g.label + (g.exchangeable ? "*" : "");
-    if (kind === "cosy" || kind === "noesy") {
+    if (kind === "cosy") {
       G.forEach((g) => add({ x: g.delta, y: g.delta, I: 1, sign: 1, diag: true, a: g.parents, b: g.parents, ga: g.label, gb: g.label, text: `diagonal: ${lab(g)} (${g.delta.toFixed(2)} ppm)` }));
     }
     if (kind === "cosy") {
       for (let i = 0; i < G.length; i++) for (let j = i + 1; j < G.length; j++) {
         const J = Math.abs(p1.J[i][j]);
         if (J < 1 || Math.abs(G[i].delta - G[j].delta) < 1e-4) continue;
-        const I = Math.min(1, 0.25 + J / 9);
+        const I = Math.max(0.15, Math.min(1, J / 12));
         const t = `${lab(G[i])} \u2194 ${lab(G[j])}: coupled, J \u2248 ${J.toFixed(1)} Hz`;
         add({ x: G[i].delta, y: G[j].delta, I, sign: 1, a: G[i].parents, b: G[j].parents, ga: G[i].label, gb: G[j].label, text: t });
         add({ x: G[j].delta, y: G[i].delta, I, sign: 1, a: G[j].parents, b: G[i].parents, ga: G[j].label, gb: G[i].label, text: t });
@@ -23116,7 +23114,7 @@ Actelion Java MolfileCreator 2.0
             add({
               x: g.delta,
               y: c.delta,
-              I: nb === 3 ? 1 : 0.6,
+              I: nb === 3 ? 1 : 0.5,
               sign: 1,
               a: g.parents,
               b: c.members,
@@ -23127,52 +23125,7 @@ Actelion Java MolfileCreator 2.0
         }
       }
     }
-    if (kind === "noesy" && confs && confs.length) {
-      const dist = (cf, h1, h2) => Math.hypot(cf[3 * h1] - cf[3 * h2], cf[3 * h1 + 1] - cf[3 * h2 + 1], cf[3 * h1 + 2] - cf[3 * h2 + 2]);
-      for (let i = 0; i < G.length; i++) for (let j = i + 1; j < G.length; j++) {
-        if (G[i].exchangeable || G[j].exchangeable) continue;
-        let s6 = 0, rmin = 99;
-        for (const cf of confs) for (const h1 of G[i].hAtoms) for (const h2 of G[j].hAtoms) {
-          const r = dist(cf, h1, h2);
-          s6 += r ** -6;
-          rmin = Math.min(rmin, r);
-        }
-        s6 /= confs.length * G[i].hAtoms.length * G[j].hAtoms.length;
-        const reff = s6 ** (-1 / 6);
-        if (reff > 4.5) continue;
-        const I = Math.min(1, 0.2 + (2.5 / reff) ** 6);
-        const t = `${lab(G[i])} \u2194 ${lab(G[j])}: close in space, average \u2248 ${reff.toFixed(1)} \xC5 (shortest ${rmin.toFixed(1)} \xC5)`;
-        add({ x: G[i].delta, y: G[j].delta, I, sign: 1, a: G[i].parents, b: G[j].parents, ga: G[i].label, gb: G[j].label, text: t });
-        add({ x: G[j].delta, y: G[i].delta, I, sign: 1, a: G[j].parents, b: G[i].parents, ga: G[j].label, gb: G[i].label, text: t });
-      }
-    }
     return peaks;
-  }
-  var resourcesReady = null;
-  async function conformers(OCL, molH, n = 12) {
-    if (!resourcesReady) {
-      const url = globalThis.OCL_RESOURCES_URL || new URL("../vendor/openchemlib/resources.json", import_meta2.url).href;
-      resourcesReady = fetch(url).then((r) => {
-        if (!r.ok) throw new Error("resources " + r.status);
-        return r.text();
-      }).then((t) => OCL.Resources.register(t));
-    }
-    await resourcesReady;
-    const gen = new OCL.ConformerGenerator(17);
-    const mol = molH.getCompactCopy();
-    if (!gen.initializeConformers(mol, { strategy: OCL.ConformerGenerator.STRATEGY_LIKELY_RANDOM, maxTorsionSets: 4 * n })) return [];
-    const out = [], N = molH.getAllAtoms();
-    for (const c of gen.molecules()) {
-      const cf = new Float64Array(3 * N);
-      for (let i = 0; i < N; i++) {
-        cf[3 * i] = c.getAtomX(i);
-        cf[3 * i + 1] = c.getAtomY(i);
-        cf[3 * i + 2] = c.getAtomZ(i);
-      }
-      out.push(cf);
-      if (out.length >= n) break;
-    }
-    return out;
   }
 
   // nmr/data/solvents.js
@@ -24471,20 +24424,6 @@ Actelion Java MolfileCreator 2.0
       }
       c.pC = predictX(BUt, state.tables["13C"], smi, "13C");
     }
-    if (kind === "noesy" && !c.confs) {
-      if (!c.loadingConf) {
-        c.loadingConf = true;
-        conformers(BUt, c.p1.molH, 12).then((cf) => {
-          if (state.cache2d.smi === smi) state.cache2d.confs = cf;
-        }).catch((e) => {
-          if (state.cache2d.smi === smi) {
-            state.cache2d.confs = [];
-            state.cache2d.confErr = String(e.message || e);
-          }
-        }).finally(() => draw2D());
-      }
-      return { wait: "Building 3D shapes of the molecule\u2026" };
-    }
     return c;
   }
   function draw2D() {
@@ -24506,7 +24445,7 @@ Actelion Java MolfileCreator 2.0
       msg(d.wait);
       return;
     }
-    const p1 = d.p1, peaks = correlations(kind, p1, d.pC, d.confs);
+    const p1 = d.p1, peaks = correlations(kind, p1, d.pC);
     const yC = K.y === "13C";
     const hs = p1.groups.map((g) => g.delta);
     if (!hs.length) {
@@ -24571,10 +24510,10 @@ Actelion Java MolfileCreator 2.0
     const neg = IMP_COLORS[0];
     peaks.forEach((q, i) => {
       if (q.x > xhi || q.x < xlo || q.y > yhi || q.y < ylo) return;
-      const x = X(q.x), y = Y(q.y), r = 3 + 6 * Math.sqrt(q.I), c = q.diag ? col.mute : q.sign < 0 ? neg : col.blue;
+      const x = X(q.x), y = Y(q.y), r = 3 + 3 * q.I, c = q.diag ? col.mute : q.sign < 0 ? neg : col.blue;
       const sel = state.pk2 === i;
-      for (const f of [1, 0.66, 0.33]) s += `<ellipse cx="${x}" cy="${y}" rx="${r * f * 1.15}" ry="${r * f}" fill="${f === 0.33 ? c : "none"}" stroke="${c}" stroke-width="${sel ? 2.2 : 1.2}"/>`;
-      if (sel) s += `<circle cx="${x}" cy="${y}" r="${r + 7}" fill="none" stroke="${col.ink}" stroke-dasharray="3 2"/>`;
+      s += `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" fill-opacity="${(0.2 + 0.8 * q.I).toFixed(2)}"/>`;
+      if (sel) s += `<circle cx="${x}" cy="${y}" r="${r + 6}" fill="none" stroke="${col.ink}" stroke-dasharray="3 2"/>`;
       s += `<circle cx="${x}" cy="${y}" r="${Math.max(10, r + 3)}" fill="transparent" data-pk="${i}" style="cursor:pointer"><title>${esc(q.text)}</title></circle>`;
     });
     const seen = /* @__PURE__ */ new Set();
@@ -24591,7 +24530,6 @@ Actelion Java MolfileCreator 2.0
     const nCross = peaks.filter((q) => !q.diag).length;
     $("twodInfo").innerHTML = pk ? `<b>${esc(pk.text)}</b>` : `${nCross} cross peak${nCross === 1 ? "" : "s"}. Click one to see which atoms it connects.`;
     let note = `${K.name} shows ${K.what}. Positions come from the predicted shifts; contour sizes are only a guide.`;
-    if (kind === "noesy") note += d.confs && d.confs.length ? ` Based on ${d.confs.length} conformer${d.confs.length === 1 ? "" : "s"}. Real NOE intensities also depend on molecular tumbling, mixing time and which shapes are populated; small molecules can give weak or even zero NOE at some fields (ROESY avoids this).` : ` No 3D shapes could be built${state.cache2d.confErr ? " (" + esc(state.cache2d.confErr) + ")" : ""}.`;
     if (kind === "hsqc" || kind === "hmbc") note += " OH and NH protons are left out.";
     $("twodNote").innerHTML = note;
   }
