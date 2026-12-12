@@ -1,4 +1,4 @@
-window.OCL_RESOURCES_URL=window.OCL_RESOURCES_URL||'vendor/openchemlib/resources.json';window.__NMRX_HOSE=window.__NMRX_HOSE||{};(function(){var f=window.fetch;window.fetch=function(u){var s=String(u);if(/resources\.json$/.test(s)&&typeof window.__NMRX_RES==='string'){var t=window.__NMRX_RES;return Promise.resolve({ok:true,status:200,text:function(){return Promise.resolve(t);},json:function(){return Promise.resolve(JSON.parse(t));}});}var m=/data\/hose_(\w+)\.json$/.exec(s);if(m&&window.__NMRX_HOSE[m[1]]){var d=window.__NMRX_HOSE[m[1]];return Promise.resolve({ok:true,json:function(){return Promise.resolve(d);}});}return f?f.apply(this,arguments):Promise.reject(new Error('offline'));};})();
+(function(){var B='mxk9n9or';try{if(location.protocol==='file:')return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||!j.v||j.v===B)return;var k='nmrx_reload_'+j.v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.href);}).catch(function(){});}catch(e){}})();window.OCL_RESOURCES_URL=window.OCL_RESOURCES_URL||'vendor/openchemlib/resources.json';window.__NMRX_HOSE=window.__NMRX_HOSE||{};(function(){var f=window.fetch;window.fetch=function(u){var s=String(u);if(/resources\.json$/.test(s)&&typeof window.__NMRX_RES==='string'){var t=window.__NMRX_RES;return Promise.resolve({ok:true,status:200,text:function(){return Promise.resolve(t);},json:function(){return Promise.resolve(JSON.parse(t));}});}var m=/data\/hose_(\w+)\.json$/.exec(s);if(m&&window.__NMRX_HOSE[m[1]]){var d=window.__NMRX_HOSE[m[1]];return Promise.resolve({ok:true,json:function(){return Promise.resolve(d);}});}return f?f.apply(this,arguments):Promise.reject(new Error('offline'));};})();
 (() => {
   var __defProp = Object.defineProperty;
   var __typeError = (msg) => {
@@ -24490,7 +24490,7 @@ Actelion Java MolfileCreator 2.0
       s += `<line x1="${M2.l}" x2="${M2.l + pw}" y1="${y}" y2="${y}" stroke="${col.rule}" stroke-dasharray="2 4"/><text x="${M2.l + pw + 6}" y="${y + 4}" font-size="12" fill="${col.ink}">${t.toFixed(dy)}</text>`;
     }
     s += `<text x="${M2.l + pw}" y="${H - 4}" text-anchor="end" font-size="12" fill="${col.mute}">\u03B4 \xB9H (ppm)</text>`;
-    s += `<text transform="translate(${W - 8},${M2.t + ph / 2}) rotate(-90)" text-anchor="middle" font-size="12" fill="${col.mute}">\u03B4 ${yC ? "\xB9\xB3C" : "\xB9H"} (ppm)</text>`;
+    s += `<text x="${M2.l + pw + 6}" y="${M2.t - 22}" font-size="12" fill="${col.mute}">\u03B4 ${yC ? "\xB9\xB3C" : "\xB9H"}</text><text x="${M2.l + pw + 6}" y="${M2.t - 8}" font-size="12" fill="${col.mute}">(ppm)</text>`;
     const sim = d.sim, fw = Math.max(state.lw, 1);
     const n = Math.min(6e3, Math.round((xhi - xlo) * state.mhz / (fw / 3))), xsP = Array.from({ length: n + 1 }, (_, i) => xlo + (xhi - xlo) * i / n);
     const yH = lineshape(xsP.map((v) => v * state.mhz), sim.freq, sim.inten, fw);
@@ -24787,8 +24787,21 @@ Actelion Java MolfileCreator 2.0
         const px = ev.clientX - r.left, py = ev.clientY - r.top;
         return { px, py, x: m.xhi - (px - m.M2.l) / m.pw * (m.xhi - m.xlo), y: m.ylo + (py - m.M2.t) / m.ph * (m.yhi - m.ylo), inside: px >= m.M2.l && px <= m.M2.l + m.pw && py >= m.M2.t && py <= m.M2.t + m.ph };
       };
+      const LIM = { "1H": [-4, 22], "13C": [-20, 240] };
+      const clamp = (hi, lo, [a, b]) => {
+        const span = Math.min(hi - lo, b - a);
+        hi = Math.min(hi, b);
+        lo = Math.max(lo, a);
+        if (hi - lo < span) {
+          if (hi === b) lo = b - span;
+          else hi = a + span;
+        }
+        return [hi, lo];
+      };
       const setView = (v) => {
-        state.view2d = { ...v, kind: state.exp2d, smi: state.smiles };
+        const [xhi, xlo] = clamp(v.xhi, v.xlo, LIM["1H"]), [yhi, ylo] = clamp(v.yhi, v.ylo, LIM[KINDS[state.exp2d].y]);
+        if (xhi - xlo < 0.02 || yhi - ylo < (KINDS[state.exp2d].y === "13C" ? 0.5 : 0.02)) return;
+        state.view2d = { xhi, xlo, yhi, ylo, kind: state.exp2d, smi: state.smiles };
         draw2D();
       };
       svg2.addEventListener("pointerdown", (ev) => {
