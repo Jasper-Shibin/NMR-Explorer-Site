@@ -24499,6 +24499,7 @@ Actelion Java MolfileCreator 2.0
     const nY = yC ? 1500 : n, ysP = Array.from({ length: nY + 1 }, (_, i) => ylo + (yhi - ylo) * i / nY);
     if (yC) {
       const cg = d.pC.groups, nmax = Math.max(...cg.map((g) => g.n), 1);
+      s += `<line x1="${M2.l - 6}" x2="${M2.l - 6}" y1="${M2.t}" y2="${M2.t + ph}" stroke="${col.ink}" stroke-width="1.1"/>`;
       for (const g of cg) if (g.delta > ylo && g.delta < yhi) s += `<line x1="${M2.l - 6}" x2="${M2.l - 6 - g.n / nmax * (M2.l - 18)}" y1="${Y(g.delta)}" y2="${Y(g.delta)}" stroke="${col.ink}" stroke-width="1.5"/>`;
     } else {
       const ysP2 = Array.from({ length: n + 1 }, (_, i) => ylo + (yhi - ylo) * i / n);
