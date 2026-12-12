@@ -24516,6 +24516,9 @@ Actelion Java MolfileCreator 2.0
       if (sel) s += `<circle cx="${x}" cy="${y}" r="${r + 6}" fill="none" stroke="${col.ink}" stroke-dasharray="3 2"/>`;
       s += `<circle cx="${x}" cy="${y}" r="${Math.max(10, r + 3)}" fill="transparent" data-pk="${i}" style="cursor:pointer"><title>${esc(q.text)}</title></circle>`;
     });
+    if (kind === "hsqc") {
+      s += `<circle cx="10" cy="20" r="5" fill="${col.blue}"/><text x="20" y="24" font-size="12" fill="${col.ink}">CH / CH\u2083</text><circle cx="10" cy="40" r="5" fill="${neg}"/><text x="20" y="44" font-size="12" fill="${col.ink}">CH\u2082</text>`;
+    }
     const seen = /* @__PURE__ */ new Set();
     for (const g of p1.groups) {
       if (seen.has(g.label) || g.delta > xhi || g.delta < xlo) continue;
