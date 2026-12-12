@@ -24490,7 +24490,7 @@ Actelion Java MolfileCreator 2.0
       s += `<line x1="${M2.l}" x2="${M2.l + pw}" y1="${y}" y2="${y}" stroke="${col.rule}" stroke-dasharray="2 4"/><text x="${M2.l + pw + 6}" y="${y + 4}" font-size="12" fill="${col.ink}">${t.toFixed(dy)}</text>`;
     }
     s += `<text x="${M2.l + pw}" y="${H - 4}" text-anchor="end" font-size="12" fill="${col.mute}">\u03B4 \xB9H (ppm)</text>`;
-    s += `<text transform="translate(${W - 6},${M2.t + ph / 2}) rotate(90)" text-anchor="middle" font-size="12" fill="${col.mute}">\u03B4 ${yC ? "\xB9\xB3C" : "\xB9H"} (ppm)</text>`;
+    s += `<text transform="translate(${W - 8},${M2.t + ph / 2}) rotate(-90)" text-anchor="middle" font-size="12" fill="${col.mute}">\u03B4 ${yC ? "\xB9\xB3C" : "\xB9H"} (ppm)</text>`;
     const sim = d.sim, fw = Math.max(state.lw, 1);
     const n = Math.min(6e3, Math.round((xhi - xlo) * state.mhz / (fw / 3))), xsP = Array.from({ length: n + 1 }, (_, i) => xlo + (xhi - xlo) * i / n);
     const yH = lineshape(xsP.map((v) => v * state.mhz), sim.freq, sim.inten, fw);
@@ -24499,8 +24499,11 @@ Actelion Java MolfileCreator 2.0
     const nY = yC ? 1500 : n, ysP = Array.from({ length: nY + 1 }, (_, i) => ylo + (yhi - ylo) * i / nY);
     if (yC) {
       const cg = d.pC.groups, nmax = Math.max(...cg.map((g) => g.n), 1);
-      s += `<line x1="${M2.l - 6}" x2="${M2.l - 6}" y1="${M2.t}" y2="${M2.t + ph}" stroke="${col.ink}" stroke-width="1.1"/>`;
-      for (const g of cg) if (g.delta > ylo && g.delta < yhi) s += `<line x1="${M2.l - 6}" x2="${M2.l - 6 - g.n / nmax * (M2.l - 18)}" y1="${Y(g.delta)}" y2="${Y(g.delta)}" stroke="${col.ink}" stroke-width="1.5"/>`;
+      const base = M2.l - 6, len = M2.l - 18, pts = cg.filter((g) => g.delta > ylo && g.delta < yhi).map((g) => ({ y: Y(g.delta), h: g.n / nmax * len })).sort((p, q) => p.y - q.y);
+      let dC = `M${base},${M2.t}`;
+      for (const q of pts) dC += `L${base},${(q.y - 1.5).toFixed(1)}L${(base - q.h).toFixed(1)},${q.y.toFixed(1)}L${base},${(q.y + 1.5).toFixed(1)}`;
+      dC += `L${base},${M2.t + ph}`;
+      s += `<path d="${dC}" fill="none" stroke="${col.ink}" stroke-width="1.2" stroke-linejoin="round"/>`;
     } else {
       const ysP2 = Array.from({ length: n + 1 }, (_, i) => ylo + (yhi - ylo) * i / n);
       const side = lineshape(ysP2.map((v) => v * state.mhz), sim.freq, sim.inten, fw);
