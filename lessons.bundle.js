@@ -1,4 +1,4 @@
-(function(){var B='mxr1d3xq';try{if(location.protocol==='file:')return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||!j.v||j.v===B)return;var k='nmrx_reload_'+j.v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.href);}).catch(function(){});}catch(e){}})();window.OCL_RESOURCES_URL=window.OCL_RESOURCES_URL||'vendor/openchemlib/resources.json';window.__NMRX_HOSE=window.__NMRX_HOSE||{};(function(){var f=window.fetch;window.fetch=function(u){var s=String(u);if(/resources\.json$/.test(s)&&typeof window.__NMRX_RES==='string'){var t=window.__NMRX_RES;return Promise.resolve({ok:true,status:200,text:function(){return Promise.resolve(t);},json:function(){return Promise.resolve(JSON.parse(t));}});}var m=/data\/hose_(\w+)\.json$/.exec(s);if(m&&window.__NMRX_HOSE[m[1]]){var d=window.__NMRX_HOSE[m[1]];return Promise.resolve({ok:true,json:function(){return Promise.resolve(d);}});}return f?f.apply(this,arguments):Promise.reject(new Error('offline'));};})();
+(function(){var B='mxr29gx2';try{if(location.protocol==='file:')return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||!j.v||j.v===B)return;var k='nmrx_reload_'+j.v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.href);}).catch(function(){});}catch(e){}})();window.OCL_RESOURCES_URL=window.OCL_RESOURCES_URL||'vendor/openchemlib/resources.json';window.__NMRX_HOSE=window.__NMRX_HOSE||{};(function(){var f=window.fetch;window.fetch=function(u){var s=String(u);if(/resources\.json$/.test(s)&&typeof window.__NMRX_RES==='string'){var t=window.__NMRX_RES;return Promise.resolve({ok:true,status:200,text:function(){return Promise.resolve(t);},json:function(){return Promise.resolve(JSON.parse(t));}});}var m=/data\/hose_(\w+)\.json$/.exec(s);if(m&&window.__NMRX_HOSE[m[1]]){var d=window.__NMRX_HOSE[m[1]];return Promise.resolve({ok:true,json:function(){return Promise.resolve(d);}});}return f?f.apply(this,arguments):Promise.reject(new Error('offline'));};})();
 (() => {
   // js/spin.js
   function binom(n, k) {
@@ -1545,7 +1545,7 @@
         else if (narrow && !opt.hideMol) s += drawMol(mol, [W - 150, 0, 150, 96], hl, col).replace(/font-size="14"/g, 'font-size="11"').replace(/font-size="12"/g, 'font-size="10"');
         const hs = mol.H.map((g) => g.delta);
         const xHi = Math.max(...hs) + 0.6, xLo = Math.max(-0.2, Math.min(...hs) - 0.6);
-        const x0 = mw + 54, x1 = W - 54, topH = kind === "1h" ? H - 60 : 70;
+        const x0 = mw + 54, x1 = W - 64, topH = kind === "1h" ? H - 60 : 70;
         const y0 = narrow && !opt.hideMol && kind !== "1h" ? 104 : 8;
         const X = (p) => x0 + (xHi - p) / (xHi - xLo) * (x1 - x0);
         const n = 500, pp = Array.from({ length: n + 1 }, (_, i) => xHi - (xHi - xLo) * i / n);
@@ -1578,7 +1578,7 @@
           return;
         }
         for (const g of labs.values()) s += `<text x="${X(g.delta)}" y="${y0 + 10}" text-anchor="middle" font-size="11" font-weight="700" fill="${col.blue}">${g.label}</text>`;
-        const my0 = y0 + topH + 6, my1 = H - 30;
+        const my0 = y0 + topH + 6, my1 = H - 38;
         const cs = mol.C.map((c) => c.delta);
         const [yLo, yHi] = kind === "cosy" ? [xLo, xHi] : [Math.max(-5, Math.min(...cs) - 10), Math.max(...cs) + 10];
         const Y = (p) => my0 + (p - yLo) / (yHi - yLo) * (my1 - my0);
@@ -1586,8 +1586,10 @@
         const xs = niceStep((xHi - xLo) / 6), ys = niceStep((yHi - yLo) / 6);
         for (let t = Math.ceil(xLo / xs) * xs; t <= xHi; t += xs) s += `<line x1="${X(t)}" x2="${X(t)}" y1="${my1}" y2="${my1 + 4}" stroke="${col.ink}"/><text x="${X(t)}" y="${my1 + 17}" text-anchor="middle" font-size="11" fill="${col.ink}">${+t.toFixed(1)}</text>`;
         for (let t = Math.ceil(yLo / ys) * ys; t <= yHi; t += ys) s += `<line x1="${x1}" x2="${x1 + 4}" y1="${Y(t)}" y2="${Y(t)}" stroke="${col.ink}"/><text x="${x1 + 7}" y="${Y(t) + 4}" font-size="11" fill="${col.ink}">${+t.toFixed(1)}</text>`;
-        s += `<text x="${x1}" y="${H - 2}" text-anchor="end" font-size="11" fill="${col.mute}">\xB9H \u03B4 (ppm)</text><text x="${W - 4}" y="${my0 - 4}" text-anchor="end" font-size="11" fill="${col.mute}">${kind === "cosy" ? "\xB9H" : "\xB9\xB3C"} (ppm)</text>`;
+        s += `<text x="${(x0 + x1) / 2}" y="${H - 2}" text-anchor="middle" font-size="12" font-weight="600" fill="${col.ink}">\xB9H \u03B4 (ppm)</text><text transform="translate(${W - 5},${(my0 + my1) / 2}) rotate(-90)" text-anchor="middle" font-size="12" font-weight="600" fill="${col.ink}">${kind === "cosy" ? "\xB9H" : "\xB9\xB3C"} \u03B4 (ppm)</text>`;
         const sx = x0 - 6, sw = 44;
+        s += `<line x1="${sx}" x2="${sx}" y1="${my0}" y2="${my1}" stroke="${col.ink}"/><text x="${sx - 4}" y="${my1 + 14}" text-anchor="end" font-size="11" font-weight="600" fill="${col.mute}">${kind === "cosy" ? "\xB9H" : "\xB9\xB3C"}</text>`;
+        s += `<line x1="${x0}" x2="${x1}" y1="${TY(0)}" y2="${TY(0)}" stroke="${col.ink}"/><text x="${x0 - 4}" y="${TY(0) + 4}" text-anchor="end" font-size="11" font-weight="600" fill="${col.mute}">\xB9H</text>`;
         if (kind === "cosy") {
           const yp = Array.from({ length: 301 }, (_, i) => yLo + (yHi - yLo) * i / 300);
           hTrace(mol).f.forEach((f) => {
