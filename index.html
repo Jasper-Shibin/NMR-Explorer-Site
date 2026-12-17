@@ -4,7 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NMR-Explorer</title>
-<meta name="claude:search" content="NMR-Explorer is an interactive 1H NMR spectrum explorer: type a SMILES, see the structure with labelled protons and a simulated spectrum with second-order effects. Add solvent residual, water, TMS and common impurity peaks with amount sliders, zoom into multiplets and see their splitting trees. It looks like a clean spectrometer printout with coloured impurity traces.">
+<meta name="description" content="NMR-Explorer: type a SMILES or draw a structure and see its predicted 1H, 13C, 19F or 31P NMR spectrum, with second-order effects, solvent, water, TMS and impurity peaks, splitting trees and COSY, HSQC and HMBC maps. Free, runs in the browser.">
+<meta property="og:title" content="NMR-Explorer">
+<meta property="og:description" content="Predicted, simulated NMR spectra from a SMILES or a drawing, with solvents, impurities and 2D maps. Free, runs in the browser.">
+<meta property="og:type" content="website">
 <style>
 /* VOICE everyday learning tool for chemists: calm, exact, instrument-like
    IDEA a spectrometer printout: black trace on white chart paper, ppm axis running right to left
@@ -167,9 +170,9 @@ svg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
 </section>
 <footer>
   Shifts (¹H, ¹³C, ¹⁹F, ³¹P): HOSE-code lookup in tables built from <a href="https://nmrshiftdb.nmr.uni-koeln.de/">nmrshiftdb2</a> (contains information from nmrshiftdb2, www.nmrshiftdb.org; nmrshiftdb2 data licence; S. Kuhn, N. E. Schlörer, <i>Magn. Reson. Chem.</i> 2015, 53, 582). J values: typical values by coupling type. Spectrum: full spin-Hamiltonian simulation for strongly coupled protons.
-  Solvent, water (HOD) and impurity shifts: G. R. Fulmer et al., <i>Organometallics</i> 2010, 29, 2176, Supporting Information Table S1 (54 compounds in 12 solvents); coupling constants the table does not list are typical values. Chemistry: <a href="https://github.com/cheminfo/openchemlib-js">OpenChemLib</a> (BSD-3). Code: MIT.
-  Predictions are estimates (typically ±0.2–0.3 ppm); diastereotopic CH₂ protons get one shared shift.
+  Solvent, water (HOD) and impurity shifts: G. R. Fulmer et al., <i>Organometallics</i> 2010, 29, 2176, Supporting Information Tables S1 and S2 (57 compounds in 12 solvents); coupling constants the table does not list are typical values. Chemistry: <a href="https://github.com/cheminfo/openchemlib-js">OpenChemLib</a> (BSD-3). Code: MIT.
+  Predictions are teaching estimates (typically ±0.2–0.3 ppm), not structure proof. Limits: shifts do not change with solvent; J values come from typical values by coupling type, not from geometry; diastereotopic CH₂ protons get one shared shift; OH and NH shifts are rough; no H–F, H–P or C–F couplings; 2D maps are qualitative.
 </footer>
-<script defer src="app.bundle.js?v=mxk9n9or"></script>
+<script defer src="app.bundle.js?v=mxr1d3xq"></script>
 </body>
 </html>

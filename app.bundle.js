@@ -1,4 +1,4 @@
-(function(){var B='mxk9n9or';try{if(location.protocol==='file:')return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||!j.v||j.v===B)return;var k='nmrx_reload_'+j.v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.href);}).catch(function(){});}catch(e){}})();window.OCL_RESOURCES_URL=window.OCL_RESOURCES_URL||'vendor/openchemlib/resources.json';window.__NMRX_HOSE=window.__NMRX_HOSE||{};(function(){var f=window.fetch;window.fetch=function(u){var s=String(u);if(/resources\.json$/.test(s)&&typeof window.__NMRX_RES==='string'){var t=window.__NMRX_RES;return Promise.resolve({ok:true,status:200,text:function(){return Promise.resolve(t);},json:function(){return Promise.resolve(JSON.parse(t));}});}var m=/data\/hose_(\w+)\.json$/.exec(s);if(m&&window.__NMRX_HOSE[m[1]]){var d=window.__NMRX_HOSE[m[1]];return Promise.resolve({ok:true,json:function(){return Promise.resolve(d);}});}return f?f.apply(this,arguments):Promise.reject(new Error('offline'));};})();
+(function(){var B='mxr1d3xq';try{if(location.protocol==='file:')return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||!j.v||j.v===B)return;var k='nmrx_reload_'+j.v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.href);}).catch(function(){});}catch(e){}})();window.OCL_RESOURCES_URL=window.OCL_RESOURCES_URL||'vendor/openchemlib/resources.json';window.__NMRX_HOSE=window.__NMRX_HOSE||{};(function(){var f=window.fetch;window.fetch=function(u){var s=String(u);if(/resources\.json$/.test(s)&&typeof window.__NMRX_RES==='string'){var t=window.__NMRX_RES;return Promise.resolve({ok:true,status:200,text:function(){return Promise.resolve(t);},json:function(){return Promise.resolve(JSON.parse(t));}});}var m=/data\/hose_(\w+)\.json$/.exec(s);if(m&&window.__NMRX_HOSE[m[1]]){var d=window.__NMRX_HOSE[m[1]];return Promise.resolve({ok:true,json:function(){return Promise.resolve(d);}});}return f?f.apply(this,arguments):Promise.reject(new Error('offline'));};})();
 (() => {
   var __defProp = Object.defineProperty;
   var __typeError = (msg) => {
@@ -12,7 +12,7 @@
   var __privateSet = (obj, member, value, setter) => (__accessCheck(obj, member, "write to private field"), setter ? setter.call(obj, value) : member.set(obj, value), value);
   var __privateMethod = (obj, member, method) => (__accessCheck(obj, member, "access private method"), method);
 
-  // nmr/vendor/openchemlib/openchemlib.js
+  // vendor/openchemlib/openchemlib.js
   var import_meta = {};
   var _l = class {
     copyMolecule(Y) {
@@ -22450,7 +22450,7 @@ Actelion Java MolfileCreator 2.0
   var JUt = K0.Util;
   var YUt = K0.version;
 
-  // nmr/js/hose.js
+  // js/hose.js
   function cyrb53(str, seed = 0) {
     let h1 = 3735928559 ^ seed, h2 = 1103547991 ^ seed;
     for (let i = 0; i < str.length; i++) {
@@ -22466,7 +22466,7 @@ Actelion Java MolfileCreator 2.0
     return s + ":" + cyrb53(codes.slice(0, s).join("|")).toString(36);
   }
 
-  // nmr/js/predict.js
+  // js/predict.js
   var J_RULES = {
     geminal_sp3: -12.5,
     geminal_sp2: 1.5,
@@ -22740,7 +22740,7 @@ Actelion Java MolfileCreator 2.0
     };
   }
 
-  // nmr/js/spin.js
+  // js/spin.js
   function binom(n, k) {
     if (k < 0 || k > n) return 0;
     let r = 1;
@@ -23049,7 +23049,7 @@ Actelion Java MolfileCreator 2.0
     return y;
   }
 
-  // nmr/js/twod.js
+  // js/twod.js
   var KINDS = {
     cosy: { name: "COSY", y: "1H", what: "protons that are coupled through 2\u20133 bonds (from the predicted J values)" },
     hsqc: { name: "HSQC (edited)", y: "13C", what: "each proton and the carbon it is bonded to (CH and CH\u2083 positive, CH\u2082 negative)" },
@@ -23128,7 +23128,43 @@ Actelion Java MolfileCreator 2.0
     return peaks;
   }
 
-  // nmr/data/solvents.js
+  // js/impspin.js
+  function impuritySpinLines(simulate2, imp, sys, idx, solvent, hzPerPpm) {
+    if (!sys || !idx.length) return null;
+    const keep = sys.groups.map((_, k) => k).filter((k) => idx.includes(sys.groups[k].row));
+    const ex = (k) => !!imp.groups[sys.groups[k].row].exchangeable;
+    const groups = keep.map((k) => ({ nu: imp.groups[sys.groups[k].row].at[solvent] * hzPerPpm, n: sys.groups[k].n }));
+    const J = keep.map((a) => keep.map((b) => ex(a) || ex(b) ? 0 : sys.J[a][b]));
+    const r = simulate2(groups, J, { mode: "quantum", maxDim: 256 });
+    return { freq: r.freq, inten: r.inten, owner: r.owner.map((o) => idx.indexOf(sys.groups[keep[o]].row)) };
+  }
+
+  // data/impurity_spins.js
+  var IMP_SPINS = {
+    allylOAc: { "smiles": "CC(=O)OCC=C", "groups": [{ "row": 4, "n": 3 }, { "row": 3, "n": 2 }, { "row": 0, "n": 1 }, { "row": 2, "n": 1 }, { "row": 1, "n": 1 }], "J": [[0, 0, 0, 0, 0], [0, 0, 7, -1.5, -1.5], [0, 7, 0, 10.5, 16], [0, -1.5, 10.5, 0, 1.5], [0, -1.5, 16, 1.5, 0]] },
+    benzaldehyde: { "smiles": "O=Cc1ccccc1", "groups": [{ "row": 0, "n": 1 }, { "row": 1, "n": 1 }, { "row": 2, "n": 1 }, { "row": 3, "n": 1 }, { "row": 2, "n": 1 }, { "row": 1, "n": 1 }], "J": [[0, 0, 0, 0, 0, 0], [0, 0, 7.8, 1.6, 0, 1.6], [0, 7.8, 0, 7.8, 1.6, 0], [0, 1.6, 7.8, 0, 7.8, 1.6], [0, 0, 1.6, 7.8, 0, 7.8], [0, 1.6, 0, 1.6, 7.8, 0]] },
+    cyclohexanone: { "smiles": "O=C1CCCCC1", "groups": [{ "row": 0, "n": 2 }, { "row": 1, "n": 2 }, { "row": 2, "n": 2 }, { "row": 1, "n": 2 }, { "row": 0, "n": 2 }], "J": [[0, 7, 0, 0, 0], [7, 0, 7, 0, 0], [0, 7, 0, 7, 0], [0, 0, 7, 0, 7], [0, 0, 0, 7, 0]] },
+    diallylcarb: { "smiles": "C=CCOC(=O)OCC=C", "groups": [{ "row": 1, "n": 1 }, { "row": 2, "n": 1 }, { "row": 0, "n": 1 }, { "row": 3, "n": 2 }, { "row": 3, "n": 2 }, { "row": 0, "n": 1 }, { "row": 2, "n": 1 }, { "row": 1, "n": 1 }], "J": [[0, 1.5, 16, -1.5, 0, 0, 0, 0], [1.5, 0, 10.5, -1.5, 0, 0, 0, 0], [16, 10.5, 0, 7, 0, 0, 0, 0], [-1.5, -1.5, 7, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 7, -1.5, -1.5], [0, 0, 0, 0, 7, 0, 10.5, 16], [0, 0, 0, 0, -1.5, 10.5, 0, 1.5], [0, 0, 0, 0, -1.5, 16, 1.5, 0]] },
+    ether: { "smiles": "CCOCC", "groups": [{ "row": 0, "n": 3 }, { "row": 1, "n": 2 }, { "row": 1, "n": 2 }, { "row": 0, "n": 3 }], "J": [[0, 7, 0, 0], [7, 0, 0, 0], [0, 0, 0, 7], [0, 0, 7, 0]] },
+    diglyme: { "smiles": "COCCOCCOC", "groups": [{ "row": 2, "n": 3 }, { "row": 1, "n": 2 }, { "row": 0, "n": 2 }, { "row": 0, "n": 2 }, { "row": 1, "n": 2 }, { "row": 2, "n": 3 }], "J": [[0, 0, 0, 0, 0, 0], [0, 0, 7, 0, 0, 0], [0, 7, 0, 0, 0, 0], [0, 0, 0, 0, 7, 0], [0, 0, 0, 7, 0, 0], [0, 0, 0, 0, 0, 0]] },
+    ethanol: { "smiles": "CCO", "groups": [{ "row": 0, "n": 3 }, { "row": 1, "n": 2 }, { "row": 2, "n": 1 }], "J": [[0, 7, 0], [7, 0, 0], [0, 0, 0]] },
+    etoac: { "smiles": "CC(=O)OCC", "groups": [{ "row": 0, "n": 3 }, { "row": 1, "n": 2 }, { "row": 2, "n": 3 }], "J": [[0, 0, 0], [0, 0, 7], [0, 7, 0]] },
+    mek: { "smiles": "CC(=O)CC", "groups": [{ "row": 0, "n": 3 }, { "row": 1, "n": 2 }, { "row": 2, "n": 3 }], "J": [[0, 0, 0], [0, 0, 7], [0, 7, 0]] },
+    furan: { "smiles": "c1ccoc1", "groups": [{ "row": 1, "n": 1 }, { "row": 1, "n": 1 }, { "row": 0, "n": 1 }, { "row": 0, "n": 1 }], "J": [[0, 7.8, 1.6, 5.5], [7.8, 0, 5.5, 1.6], [1.6, 5.5, 0, 1.6], [5.5, 1.6, 1.6, 0]] },
+    hexane: { "smiles": "CCCCCC", "groups": [{ "row": 0, "n": 3 }, { "row": 1, "n": 2 }, { "row": 1, "n": 2 }, { "row": 1, "n": 2 }, { "row": 1, "n": 2 }, { "row": 0, "n": 3 }], "J": [[0, 7, 0, 0, 0, 0], [7, 0, 7, 0, 0, 0], [0, 7, 0, 7, 0, 0], [0, 0, 7, 0, 7, 0], [0, 0, 0, 7, 0, 7], [0, 0, 0, 0, 7, 0]] },
+    pentane: { "smiles": "CCCCC", "groups": [{ "row": 0, "n": 3 }, { "row": 1, "n": 2 }, { "row": 1, "n": 2 }, { "row": 1, "n": 2 }, { "row": 0, "n": 3 }], "J": [[0, 7, 0, 0, 0], [7, 0, 7, 0, 0], [0, 7, 0, 7, 0], [0, 0, 7, 0, 7], [0, 0, 0, 7, 0]] },
+    propane: { "smiles": "CCC", "groups": [{ "row": 0, "n": 3 }, { "row": 1, "n": 2 }, { "row": 0, "n": 3 }], "J": [[0, 7, 0], [7, 0, 7], [0, 7, 0]] },
+    ipa: { "smiles": "CC(C)O", "groups": [{ "row": 0, "n": 3 }, { "row": 1, "n": 1 }, { "row": 0, "n": 3 }], "J": [[0, 7, 0], [7, 0, 7], [0, 7, 0]] },
+    propylene: { "smiles": "CC=C", "groups": [{ "row": 0, "n": 3 }, { "row": 3, "n": 1 }, { "row": 1, "n": 1 }, { "row": 2, "n": 1 }], "J": [[0, 7, -1.5, -1.5], [7, 0, 10.5, 16], [-1.5, 10.5, 0, 1.5], [-1.5, 16, 1.5, 0]] },
+    pyridine: { "smiles": "c1ccncc1", "groups": [{ "row": 2, "n": 1 }, { "row": 1, "n": 1 }, { "row": 0, "n": 1 }, { "row": 0, "n": 1 }, { "row": 1, "n": 1 }], "J": [[0, 7.8, 1.6, 1.6, 7.8], [7.8, 0, 5.5, 0, 1.6], [1.6, 5.5, 0, 1.6, 0], [1.6, 0, 1.6, 0, 5.5], [7.8, 1.6, 0, 5.5, 0]] },
+    pyrrole: { "smiles": "c1cc[nH]c1", "groups": [{ "row": 2, "n": 1 }, { "row": 2, "n": 1 }, { "row": 1, "n": 1 }, { "row": 0, "n": 1 }, { "row": 1, "n": 1 }], "J": [[0, 7.8, 1.6, 0, 5.5], [7.8, 0, 5.5, 0, 1.6], [1.6, 5.5, 0, 0, 1.6], [0, 0, 0, 0, 0], [5.5, 1.6, 1.6, 0, 0]] },
+    pyrrolidine: { "smiles": "C1CCNC1", "groups": [{ "row": 1, "n": 2 }, { "row": 1, "n": 2 }, { "row": 0, "n": 2 }, { "row": 0, "n": 2 }], "J": [[0, 7, 0, 7], [7, 0, 7, 0], [0, 7, 0, 0], [7, 0, 0, 0]] },
+    thf: { "smiles": "C1CCOC1", "groups": [{ "row": 1, "n": 2 }, { "row": 1, "n": 2 }, { "row": 0, "n": 2 }, { "row": 0, "n": 2 }], "J": [[0, 7, 0, 7], [7, 0, 7, 0], [0, 7, 0, 0], [7, 0, 0, 0]] },
+    toluene: { "smiles": "Cc1ccccc1", "groups": [{ "row": 0, "n": 3 }, { "row": 1, "n": 1 }, { "row": 2, "n": 1 }, { "row": 1, "n": 1 }, { "row": 2, "n": 1 }, { "row": 1, "n": 1 }], "J": [[0, 0, 0, 0, 0, 0], [0, 0, 7.8, 1.6, 0, 1.6], [0, 7.8, 0, 7.8, 1.6, 0], [0, 1.6, 7.8, 0, 7.8, 1.6], [0, 0, 1.6, 7.8, 0, 7.8], [0, 1.6, 0, 1.6, 7.8, 0]] },
+    et3n: { "smiles": "CCN(CC)CC", "groups": [{ "row": 0, "n": 3 }, { "row": 1, "n": 2 }, { "row": 1, "n": 2 }, { "row": 0, "n": 3 }, { "row": 1, "n": 2 }, { "row": 0, "n": 3 }], "J": [[0, 7, 0, 0, 0, 0], [7, 0, 0, 0, 0, 0], [0, 0, 0, 7, 0, 0], [0, 0, 7, 0, 0, 0], [0, 0, 0, 0, 0, 7], [0, 0, 0, 0, 7, 0]] }
+  };
+
+  // data/solvents.js
   var SOLVENTS = {
     "CDCl3": { label: "CDCl\u2083", residual: [{ name: "CHCl\u2083", delta: 7.26, nD: 0, JHD: 0 }], water: 1.56, c13: [{ delta: 77.16, nD: 1, JCD: 32 }] },
     "DMSO-d6": { label: "DMSO-d\u2086", residual: [{ name: "DMSO-d\u2085", delta: 2.5, nD: 2, JHD: 1.9 }], water: 3.33, c13: [{ delta: 39.52, nD: 3, JCD: 21 }] },
@@ -23552,7 +23588,7 @@ Actelion Java MolfileCreator 2.0
   ];
   var TMS = { name: "TMS", delta: 0, n: 12 };
 
-  // nmr/js/app.js
+  // js/app.js
   var $ = (id) => document.getElementById(id);
   var NS = "http://www.w3.org/2000/svg";
   var esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -23602,6 +23638,8 @@ Actelion Java MolfileCreator 2.0
   var NUC_LABEL = { "1H": "\xB9H", "13C": "\xB9\xB3C", "19F": "\xB9\u2079F", "31P": "\xB3\xB9P" };
   var SYM = () => XNUC[state.nuc]?.sym || "H";
   var REF = { "1H": "TMS", "13C": "TMS", "19F": "CFCl\u2083", "31P": "H\u2083PO\u2084" };
+  var PROTIC = /* @__PURE__ */ new Set(["CD3OD", "D2O", "TFE-d3"]);
+  var exGone = () => state.nuc === "1H" && PROTIC.has(state.solvent);
   var predFor = (smi) => state.nuc === "1H" ? predict(BUt, state.table, smi) : predictX(BUt, state.tables[state.nuc] || {}, smi, state.nuc);
   var css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim() || "#000";
   var C = () => ({ ink: css("--ink"), mute: css("--mute"), rule: css("--rule"), blue: css("--blue"), ref: css("--ref"), bg: css("--bg"), sel: css("--sel"), panel: css("--panel") });
@@ -23627,17 +23665,18 @@ Actelion Java MolfileCreator 2.0
     return amt / 100;
   }
   function customLines(imp) {
-    const key = imp.id + "|" + state.nuc + "|" + state.mhz;
+    const key = imp.id + "|" + state.nuc + "|" + state.mhz + "|" + exGone();
     if (impCache.has(key)) return impCache.get(key);
     if (!imp.preds[state.nuc]) imp.preds[state.nuc] = predFor(imp.smiles);
     const p = imp.preds[state.nuc];
     const r = simulate(p.groups.map((g) => ({ nu: g.delta * F0(), n: g.n })), p.J, { mode: "quantum", maxDim: 256 });
+    if (exGone()) r.inten = r.inten.map((w, l) => p.groups[r.owner[l]].exchangeable ? 0 : w);
     const out = {
       freq: r.freq,
       inten: r.inten,
       owner: r.owner,
       width: r.owner.map((o) => p.groups[o].exchangeable ? 8 : 0),
-      groups: p.groups.map((g) => ({ delta: g.delta, n: g.n, width: g.exchangeable ? 8 : 0, ex: !!g.exchangeable }))
+      groups: p.groups.map((g) => ({ delta: g.delta, n: g.n, width: g.exchangeable ? 8 : 0, ex: !!g.exchangeable, gone: !!g.exchangeable && exGone() }))
     };
     impCache.set(key, out);
     return out;
@@ -23648,14 +23687,18 @@ Actelion Java MolfileCreator 2.0
     if (state.nuc !== "1H") imp = { ...imp, groups: state.nuc === "13C" ? imp.c13 || [] : [], J: [] };
     const key = imp.id + "|" + state.nuc + "|" + state.solvent + "|" + state.mhz;
     if (impCache.has(key)) return impCache.get(key);
-    const idx = imp.groups.map((g, i) => g.at[state.solvent] == null ? -1 : i).filter((i) => i >= 0);
+    const idx = imp.groups.map((g, i) => g.at[state.solvent] == null || g.exchangeable && exGone() ? -1 : i).filter((i) => i >= 0);
     const groups = idx.map((i) => ({ nu: imp.groups[i].at[state.solvent] * F0(), n: Math.max(1, Math.round(imp.groups[i].n)) }));
-    const J = idx.map(() => idx.map(() => 0));
-    for (const [a, b, v] of imp.J || []) {
-      const ia = idx.indexOf(a), ib = idx.indexOf(b);
-      if (ia >= 0 && ib >= 0) J[ia][ib] = J[ib][ia] = v;
+    let r;
+    if (state.nuc === "1H") r = impuritySpinLines(simulate, imp, IMP_SPINS[imp.id], idx, state.solvent, F0());
+    if (!r) {
+      const J = idx.map(() => idx.map(() => 0));
+      for (const [a, b, v] of imp.J || []) {
+        const ia = idx.indexOf(a), ib = idx.indexOf(b);
+        if (ia >= 0 && ib >= 0) J[ia][ib] = J[ib][ia] = v;
+      }
+      r = idx.length ? simulate(groups, J) : { freq: [], inten: [], owner: [] };
     }
-    let r = idx.length ? simulate(groups, J) : { freq: [], inten: [], owner: [] };
     if (idx.some((i) => imp.groups[i].P)) {
       const f2 = [], a22 = [], o2 = [];
       r.freq.forEach((f, l) => {
@@ -23707,6 +23750,7 @@ Actelion Java MolfileCreator 2.0
       const narrow = { freq: [], inten: [], widths: [] };
       state.sim.freq.forEach((f, l) => {
         const g = p.groups[state.sim.owner[l]];
+        if (g.exchangeable && exGone()) return;
         narrow.freq.push(f);
         narrow.inten.push(state.sim.inten[l]);
         narrow.widths.push(g.exchangeable ? 8 : lw);
@@ -23717,7 +23761,7 @@ Actelion Java MolfileCreator 2.0
         kind: "cmp",
         color: col.ink,
         ...narrow,
-        labels: sites.map((s) => ({ ppm: s.center, text: s.label + (s.ex ? "*" : ""), site: s.label, integ: s.nH, ex: s.ex }))
+        labels: sites.filter((s) => !(s.ex && exGone() && s.groups.every((gi) => p.groups[gi].exchangeable))).map((s) => ({ ppm: s.center, text: s.label + (s.ex ? "*" : ""), site: s.label, integ: s.nH, ex: s.ex }))
       });
     }
     const R = state.refs;
@@ -23771,15 +23815,15 @@ Actelion Java MolfileCreator 2.0
         freq: L.freq,
         inten: L.inten.map((w) => w * k),
         widths: L.width.map((w) => w || lw),
-        labels: mergeLabels(L.groups.map((g) => ({ ppm: g.delta, text: imp.name + (g.ex ? "*" : ""), ex: g.ex }))),
+        labels: mergeLabels(L.groups.filter((g) => !g.gone).map((g) => ({ ppm: g.delta, text: imp.name + (g.ex ? "*" : ""), ex: g.ex }))),
         regions: L.groups.map((g, gi) => {
           let half = 0;
           L.freq.forEach((f, l) => {
             if (L.owner[l] === gi) half = Math.max(half, Math.abs(f - g.delta * F0()));
           });
           const pad = half + 3 * (g.width || lw) + 2;
-          return { hi: g.delta + pad / F0(), lo: g.delta - pad / F0(), nH: g.n * k, name: imp.name };
-        })
+          return g.gone ? null : { hi: g.delta + pad / F0(), lo: g.delta - pad / F0(), nH: g.n * k, name: imp.name };
+        }).filter(Boolean)
       });
     });
     return out;
@@ -23888,6 +23932,7 @@ Actelion Java MolfileCreator 2.0
     const items = [];
     const p = state.pred;
     if (p && state.sim) for (const st of siteList()) {
+      if (exGone() && st.groups.every((gi) => p.groups[gi].exchangeable)) continue;
       let lo = Infinity, hi = -Infinity, ex = false, wmax = 0;
       state.sim.freq.forEach((f, l) => {
         if (st.groups.includes(state.sim.owner[l])) wmax = Math.max(wmax, state.sim.inten[l]);
@@ -24074,7 +24119,14 @@ Actelion Java MolfileCreator 2.0
     s += `<line id="crossH" x1="${M.l}" x2="${W - M.r}" y1="-10" y2="-10" stroke="${col.blue}" stroke-width="0.7" opacity="0.6"/><line id="cross" x1="-10" x2="-10" y1="${top - 10}" y2="${H - M.b}" stroke="${col.blue}" stroke-width="0.7" opacity="0.6"/><rect id="zbox" x="0" y="${top - 10}" width="0" height="${H - top - M.b + 10}" fill="${col.blue}" opacity="0.12"/>`;
     svg.innerHTML = s;
     const exShown = cands.some((c) => c.ex);
-    $("exNote").innerHTML = exShown ? "<b>*</b> OH, NH or water (HOD) peak. Its position varies with concentration, temperature and pH (and water content), it is often broad, and in CD\u2083OD or D\u2082O it can exchange with deuterium and disappear. Do not use it alone to identify a compound." : "";
+    const exHidden = exGone() && (state.pred && state.pred.groups.some((g) => g.exchangeable) || state.imps.some((it) => {
+      const d = IMPURITIES.find((x) => x.id === it.id) || state.customs.find((c) => c.id === it.id);
+      if (!d) return false;
+      if (d.custom) return !!(d.preds["1H"] && d.preds["1H"].groups.some((g) => g.exchangeable));
+      return d.groups.some((g) => g.exchangeable && g.at[state.solvent] != null);
+    }));
+    const hidNote = exHidden ? ` OH and NH protons are not shown: in ${esc(SOLVENTS[state.solvent].label)} they exchange with the solvent's deuterium and add to the HOD peak.` : "";
+    $("exNote").innerHTML = (exShown ? "<b>*</b> OH, NH or water (HOD) peak. Its position varies with concentration, temperature and pH (and water content), it is often broad, and in CD\u2083OD or D\u2082O it can exchange with deuterium and disappear. Do not use it alone to identify a compound." : "") + hidNote;
     lastPlot = { X, W, H, hi, lo, xs, tot, ymax, comps, ys };
     drawOverview(comps);
   }

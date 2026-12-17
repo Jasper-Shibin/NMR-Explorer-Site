@@ -4,28 +4,41 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NMR-Explorer lessons</title>
-<meta name="claude:search" content="Eleven short interactive NMR lessons that build from nuclear spin and the Larmor frequency through chemical shift, integration, spin-spin coupling, splitting trees, quadrupolar nuclei, satellites, decoupling, resolution and second-order spectra to solvent and impurity peaks with a purity quiz. Each lesson has one live plot with sliders, a key equation in words and a try-this prompt.">
+<meta name="description" content="Eighteen short interactive NMR lessons in five parts, from nuclear spin and the Larmor frequency through chemical shift, integration, spin-spin coupling, splitting trees, quadrupolar nuclei, satellites, decoupling, resolution and second-order spectra to solvents and impurities, equivalence, the Karplus relationship and 2D NMR (COSY, HSQC, HMBC). Each lesson has one live plot with sliders and a try-this prompt.">
+<meta property="og:title" content="NMR-Explorer lessons">
+<meta property="og:description" content="Eighteen short interactive NMR lessons with live plots, from spin to 2D NMR. Free, runs in the browser.">
+<meta property="og:type" content="website">
 <style>
 /* VOICE everyday learning: calm, exact, encouraging; one idea per lesson
    IDEA a lab notebook of spectrometer printouts: each lesson is one page with its trace beside the note
    PICTURE every lesson's live figure, large, beside its short text; lesson 1 opens with a precessing spin
    COLOUR white paper, black ink, magnet blue for the thing you move, coral for what it couples to, grey for references
    TYPE system sans, tabular numbers; equations set in a serif italic line of their own
-   LAYOUT laptop: a sticky row of lesson links, then each lesson as text | figure; phone: title, figure, controls, text */
+   LAYOUT laptop: contents menu (5 parts) on the left, one lesson at a time as text | figure, Previous/Next; phone: Lessons button, then the lesson */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1115);--ink:light-dark(#111318,#e9ebf0);--mute:light-dark(#5b6170,#9aa1b1);--rule:light-dark(#d9dce3,#2a2f3a);--panel:light-dark(#f6f7fa,#161a21);--blue:light-dark(#1747c9,#7aa2ff);--coral:light-dark(#d1495b,#ff8a99);--ref:light-dark(#8a8f9c,#7d8494);--good:light-dark(#1f7a3a,#7fd69a);--sel:light-dark(#e8eeff,#1d2a4a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:64px}
+html{scroll-padding-top:16px}
 html,body{margin:0;background:var(--bg);color:var(--ink)}
 body{font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
 header{padding:18px max(4vw,16px) 8px;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline}
 h1{font-size:30px;line-height:1.05;margin:0;letter-spacing:-.02em}
 header a{color:var(--blue)}
-nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule);padding:8px max(4vw,16px);display:flex;gap:6px;overflow-x:auto}
-nav a{flex:none;text-decoration:none;color:var(--ink);font-size:14px;padding:5px 10px;border:1px solid var(--rule);border-radius:16px;white-space:nowrap}
-nav a:hover{border-color:var(--blue);color:var(--blue)}
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);border-top:1px solid var(--rule)}
+#toc{position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto;border-right:1px solid var(--rule);padding:14px 10px 24px 16px}
+#tocBtn{display:none}
+.part{margin:0 0 14px}.pt{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);margin:0 0 4px 8px}
+#toc nav a{display:flex;gap:8px;text-decoration:none;color:var(--ink);font-size:14px;line-height:1.3;padding:6px 8px;border-radius:6px}
+#toc nav a:hover{color:var(--blue);background:var(--panel)}
+#toc nav a[aria-current]{background:var(--sel);color:var(--blue);font-weight:600}
+.tn{flex:none;width:1.6em;text-align:right;color:var(--mute);font-variant-numeric:tabular-nums}
+.kicker{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);margin:0 0 6px}
+.lesson[hidden]{display:none}
+.pager{display:flex;justify-content:space-between;gap:12px;padding:16px max(4vw,16px) 28px}
+.pager a{display:block;max-width:48%;text-decoration:none;color:var(--blue);border:1px solid var(--rule);border-radius:8px;padding:10px 14px;font-size:15px}
+.pager a:hover{border-color:var(--blue)}.pager a[hidden]{display:none}#next{margin-left:auto;text-align:right}
+.fig.tall svg{height:400px}
 .lesson{display:grid;grid-template-columns:minmax(0,0.85fr) minmax(0,1.15fr);gap:18px 36px;padding:clamp(24px,3.5vw,48px) max(4vw,16px);border-bottom:1px solid var(--rule)}
-.lesson:nth-of-type(even){background:var(--panel)}
 .lesson h2{font-size:26px;line-height:1.1;margin:0 0 10px;letter-spacing:-.01em}
 .num{color:var(--blue);font-variant-numeric:tabular-nums;margin-right:6px}
 .txt p{margin:0 0 10px;max-width:62ch}
@@ -54,16 +67,23 @@ button:hover{border-color:var(--blue)}
 footer{padding:18px max(4vw,16px) 32px;color:var(--mute);font-size:13px}
 footer a{color:var(--blue)}
 svg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
-@media(max-width:900px){.lesson{grid-template-columns:minmax(0,1fr)}.fig{order:-1}.lesson h2{order:-2}}
+@media(max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}#toc{position:sticky;top:0;z-index:5;max-height:none;border-right:0;border-bottom:1px solid var(--rule);background:var(--bg);padding:8px max(4vw,16px)}#tocBtn{display:flex;gap:8px;align-items:center;width:100%;text-align:left}#tocList{display:none;max-height:70vh;overflow:auto;padding-top:10px}#toc.open #tocList{display:block}.fig.tall svg{height:340px}.lesson{grid-template-columns:minmax(0,1fr)}.fig{order:-1}.lesson h2{order:-2}}
 @media(max-width:600px){input[type=range]{width:120px}.fig svg{height:250px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
 </style>
 </head>
 <body>
-<header><h1>NMR, one idea at a time</h1><span>Thirteen short lessons with live plots · then try your own molecule in the <a href="index.html">spectrum explorer</a></span></header>
-<nav aria-label="lessons">
-  <a href="#spin">1 Spin</a><a href="#shift">2 Shift</a><a href="#integration">3 Integration</a><a href="#coupling">4 Coupling</a><a href="#trees">5 Trees</a><a href="#spin-above-half">6 Spin &gt; ½</a><a href="#satellites">7 Satellites</a><a href="#decoupling">8 Decoupling</a><a href="#resolution">9 Resolution</a><a href="#second-order">10 Second order</a><a href="#impurities">11 Impurities</a><a href="#equivalence">12 Equivalence</a><a href="#karplus">13 J and structure</a>
-</nav>
+<header><h1>NMR, one idea at a time</h1><span>Eighteen short lessons in five parts, with live plots · then try your own molecule in the <a href="index.html">spectrum explorer</a></span></header>
+<div class="layout">
+<aside id="toc"><button type="button" id="tocBtn" aria-expanded="false" aria-controls="tocList">Lessons <span id="tocCur"></span></button>
+<nav id="tocList" aria-label="lessons">
+<div class="part"><div class="pt">Part 1 · Basics</div><a href="#spin" data-part="1"><span class="tn">1</span>Spin and the magnet</a><a href="#shift" data-part="1"><span class="tn">2</span>Chemical shift</a><a href="#integration" data-part="1"><span class="tn">3</span>Integration</a></div>
+<div class="part"><div class="pt">Part 2 · Coupling</div><a href="#coupling" data-part="2"><span class="tn">4</span>The n+1 rule</a><a href="#trees" data-part="2"><span class="tn">5</span>Splitting trees</a><a href="#spin-above-half" data-part="2"><span class="tn">6</span>Spin above ½</a></div>
+<div class="part"><div class="pt">Part 3 · Beyond simple splitting</div><a href="#satellites" data-part="3"><span class="tn">7</span>Satellites</a><a href="#decoupling" data-part="3"><span class="tn">8</span>Decoupling and quadrupolar collapse</a><a href="#resolution" data-part="3"><span class="tn">9</span>Resolution</a><a href="#second-order" data-part="3"><span class="tn">10</span>Second-order spectra</a></div>
+<div class="part"><div class="pt">Part 4 · Real samples and structure</div><a href="#impurities" data-part="4"><span class="tn">11</span>Solvents, impurities and purity</a><a href="#equivalence" data-part="4"><span class="tn">12</span>Equivalent or not?</a><a href="#karplus" data-part="4"><span class="tn">13</span>What J tells you about structure</a></div>
+<div class="part"><div class="pt">Part 5 · 2D NMR</div><a href="#twod-map" data-part="5"><span class="tn">14</span>Reading a 2D map</a><a href="#cosy" data-part="5"><span class="tn">15</span>COSY: coupled protons</a><a href="#hsqc" data-part="5"><span class="tn">16</span>HSQC: which H on which C</a><a href="#hmbc" data-part="5"><span class="tn">17</span>HMBC: two and three bonds away</a><a href="#solve" data-part="5"><span class="tn">18</span>Putting it together</a></div>
+</nav></aside>
+<main id="lessons">
 
 <section class="lesson" id="spin">
   <div class="txt">
@@ -289,9 +309,91 @@ svg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
   </div>
 </section>
 
+<section class="lesson" id="twod-map">
+  <div class="txt">
+    <h2><span class="num">14</span>Reading a 2D map</h2>
+    <p>A 2D spectrum is a map with a shift axis on each side. The ordinary 1D spectrum is drawn along the edges so you can see which signal each axis position belongs to.</p>
+    <p>Every spot on the map is a <b>cross peak</b>: it says "the signal at this x-shift is connected to the signal at this y-shift". What "connected" means depends on the experiment: coupled protons (COSY), a proton and its own carbon (HSQC), or a proton and a carbon two or three bonds away (HMBC).</p>
+    <p>In a COSY both axes are ¹H, so every signal also appears on the <b>diagonal</b>, connected to itself. The diagonal tells you nothing new: the information is in the spots off the diagonal, which come in mirror-image pairs.</p>
+    <div class="try"><b>Try this:</b> click each spot. Follow the dashed lines up to the top spectrum and across to the side spectrum to find the two signals it connects, then find both protons on the structure.</div>
+  </div>
+  <div>
+    <div class="fig tall"><svg id="f14" role="img" aria-label="COSY map of ethyl acetate with the structure and the 1H spectrum along both axes"></svg></div>
+    <div class="ctrl"><span class="chips"><button class="chip" data-m14="etoac">ethyl acetate</button><button class="chip" data-m14="propanol">1-propanol</button></span></div>
+    <div class="read" id="l14read"></div>
+  </div>
+</section>
+
+<section class="lesson" id="cosy">
+  <div class="txt">
+    <h2><span class="num">15</span>COSY: which protons are coupled</h2>
+    <p><b>COSY</b> (COrrelation SpectroscopY) shows which protons are coupled to each other, usually through 2 or 3 bonds (H–C–H and H–C–C–H). It is the quickest way to walk along a chain: start at one signal, find its cross peak, move to the partner, and repeat.</p>
+    <p>A cross peak is stronger when the coupling is larger. Couplings below about 1–2 Hz (meta, long-range, allylic) often give weak or no cross peaks, so a missing cross peak does not prove two protons are far apart.</p>
+    <p>Protons on O or N usually exchange too fast to couple, so they rarely show COSY cross peaks.</p>
+    <div class="try"><b>Try this:</b> in 1-propanol, walk from the CH₃ to the CH₂O. Then open ethyl cinnamate and raise the "smallest J seen" slider: the 7 Hz ethyl pair goes first, the ring next, and the 16 Hz alkene pair last.</div>
+  </div>
+  <div>
+    <div class="fig tall"><svg id="f15" role="img" aria-label="COSY map with the structure"></svg></div>
+    <div class="ctrl"><span class="chips"><button class="chip" data-m15="propanol">1-propanol</button><button class="chip" data-m15="etoac">ethyl acetate</button><button class="chip" data-m15="cinnamate">ethyl cinnamate</button></span>
+      <label>Smallest J seen <input type="range" id="l15j" min="0.5" max="8" step="0.5" value="1"><span class="v" id="l15jv"></span></label></div>
+    <div class="read" id="l15read"></div>
+  </div>
+</section>
+
+<section class="lesson" id="hsqc">
+  <div class="txt">
+    <h2><span class="num">16</span>HSQC: which H sits on which C</h2>
+    <p><b>HSQC</b> (Heteronuclear Single Quantum Coherence) connects each proton to the atom it is directly bonded to, through the one-bond coupling (¹J<sub>CH</sub> ≈ 125–170 Hz). The x-axis is ¹H, the y-axis is ¹³C. Each C–H gives one spot.</p>
+    <p>Carbons without hydrogens (C=O, quaternary carbons) give <b>no</b> HSQC peak. Two protons on one carbon at different shifts (a diastereotopic CH₂) give two spots at the same carbon shift.</p>
+    <p>In an <b>edited HSQC</b>, CH₂ peaks have the opposite sign to CH and CH₃ peaks (here red vs blue), so you can count hydrogens on each carbon, like a DEPT-135 spectrum.</p>
+    <p>The same experiment works with other nuclei. A <b>¹H–¹⁵N HSQC</b> shows each N–H (amides, amines, indoles), and is the standard "fingerprint" spectrum of a protein, one spot per backbone N–H. ¹⁵N is only 0.37 % abundant, so detecting it through the attached proton is what makes it practical.</p>
+    <div class="try"><b>Try this:</b> in ethyl acetate, find the carbon with no spot. In 1-propanol, switch editing off and on and count which carbons are CH₂.</div>
+  </div>
+  <div>
+    <div class="fig tall"><svg id="f16" role="img" aria-label="edited HSQC map with the structure"></svg></div>
+    <div class="ctrl"><span class="chips"><button class="chip" data-m16="etoac">ethyl acetate</button><button class="chip" data-m16="propanol">1-propanol</button><button class="chip" data-m16="cinnamate">ethyl cinnamate</button></span>
+      <label><input type="checkbox" id="l16ed" checked> edited (CH₂ negative)</label></div>
+    <div class="read" id="l16read"></div>
+  </div>
+</section>
+
+<section class="lesson" id="hmbc">
+  <div class="txt">
+    <h2><span class="num">17</span>HMBC: two and three bonds away</h2>
+    <p><b>HMBC</b> (Heteronuclear Multiple Bond Correlation) connects a proton to carbons <b>two or three bonds</b> away (²J<sub>CH</sub>, ³J<sub>CH</sub>, a few Hz). One-bond peaks are suppressed. Its big use is to cross atoms that have no hydrogens: a C=O, a quaternary carbon, an O or N in a chain. COSY and HSQC cannot see across them.</p>
+    <p>²J and ³J peaks look alike, and ³J is often the stronger. A ³J peak can be missing when the H–C–C–C dihedral angle is near 90° (the Karplus relationship again), and occasional ⁴J peaks appear in conjugated systems.</p>
+    <p><b>¹H–¹⁵N HMBC</b> works the same way and finds nitrogens two or three bonds from a proton, even nitrogens with no H. It is widely used to place the nitrogens in heterocycles.</p>
+    <div class="try"><b>Try this:</b> in ethyl cinnamate, find the carbon at about 167 ppm (C=O). Which protons see it? They connect the ethyl group on one side to the alkene on the other. Tick "show HSQC peaks" to tell the one-bond peaks apart.</div>
+  </div>
+  <div>
+    <div class="fig tall"><svg id="f17" role="img" aria-label="HMBC map with the structure"></svg></div>
+    <div class="ctrl"><span class="chips"><button class="chip" data-m17="cinnamate">ethyl cinnamate</button><button class="chip" data-m17="etoac">ethyl acetate</button></span>
+      <label><input type="checkbox" id="l17hs"> show HSQC peaks (grey)</label></div>
+    <div class="read" id="l17read"></div>
+  </div>
+</section>
+
+<section class="lesson" id="solve">
+  <div class="txt">
+    <h2><span class="num">18</span>Putting it together</h2>
+    <p>An unknown liquid has the formula <b>C₅H₁₀O₂</b> (one ring or double bond). Three esters fit: propyl acetate, methyl butanoate and ethyl propanoate. Use the spectra one at a time to decide.</p>
+    <p>The usual order: ¹H for the pieces (shift, integral, splitting), COSY to join protons into chains, HSQC to put each proton on its carbon, and HMBC to join the chains across atoms with no hydrogen.</p>
+    <div class="try"><b>Try this:</b> before each step, guess what the next spectrum will show. Then press the step button and check.</div>
+  </div>
+  <div>
+    <div class="fig tall"><svg id="f18" role="img" aria-label="step-by-step structure solution of an unknown ester"></svg></div>
+    <div class="ctrl"><span class="chips" id="l18steps"><button class="chip" data-s18="0">1 · ¹H</button><button class="chip" data-s18="1">2 · COSY</button><button class="chip" data-s18="2">3 · HSQC</button><button class="chip" data-s18="3">4 · HMBC</button><button class="chip" data-s18="4">5 · Answer</button></span></div>
+    <div class="read" id="l18read"></div>
+  </div>
+</section>
+
+<div class="pager" id="pager"><a id="prev" href="#"></a><a id="next" href="#"></a></div>
+</main>
+</div>
+
 <footer>
-  NMR-Explorer lessons · simulations run in your browser (first-order patterns, exact spin-Hamiltonian for lesson 10, exchange line shapes for lesson 8). Isotope data: IUPAC 2001 (Harris et al.). Solvent and impurity shifts: Fulmer et al., <i>Organometallics</i> 2010, 29, 2176 (to be re-checked before release). Inspired by and extending E. D. Doidge, <i>J. Chem. Educ.</i> 2025, 102, 4519. Code: MIT.
+  NMR-Explorer lessons · simulations run in your browser (first-order patterns, exact spin-Hamiltonian for lesson 10, exchange line shapes for lesson 8). Isotope data: IUPAC 2001 (Harris et al.). Solvent and impurity shifts: Fulmer et al., <i>Organometallics</i> 2010, 29, 2176 (to be re-checked before release). 2D lessons (14–18): spectra predicted by the explorer's method for fixed example molecules (contains information from nmrshiftdb2, www.nmrshiftdb.org; S. Kuhn, N. E. Schlörer, <i>Magn. Reson. Chem.</i> 2015, 53, 582); cross-peak intensities are qualitative. Inspired by and extending E. D. Doidge, <i>J. Chem. Educ.</i> 2025, 102, 4519. Code: MIT.
 </footer>
-<script defer src="lessons.bundle.js?v=mxk9n9or"></script>
+<script defer src="lessons.bundle.js?v=mxr1d3xq"></script>
 </body>
 </html>

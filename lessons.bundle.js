@@ -1,6 +1,6 @@
-(function(){var B='mxk9n9or';try{if(location.protocol==='file:')return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||!j.v||j.v===B)return;var k='nmrx_reload_'+j.v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.href);}).catch(function(){});}catch(e){}})();window.OCL_RESOURCES_URL=window.OCL_RESOURCES_URL||'vendor/openchemlib/resources.json';window.__NMRX_HOSE=window.__NMRX_HOSE||{};(function(){var f=window.fetch;window.fetch=function(u){var s=String(u);if(/resources\.json$/.test(s)&&typeof window.__NMRX_RES==='string'){var t=window.__NMRX_RES;return Promise.resolve({ok:true,status:200,text:function(){return Promise.resolve(t);},json:function(){return Promise.resolve(JSON.parse(t));}});}var m=/data\/hose_(\w+)\.json$/.exec(s);if(m&&window.__NMRX_HOSE[m[1]]){var d=window.__NMRX_HOSE[m[1]];return Promise.resolve({ok:true,json:function(){return Promise.resolve(d);}});}return f?f.apply(this,arguments):Promise.reject(new Error('offline'));};})();
+(function(){var B='mxr1d3xq';try{if(location.protocol==='file:')return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||!j.v||j.v===B)return;var k='nmrx_reload_'+j.v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.href);}).catch(function(){});}catch(e){}})();window.OCL_RESOURCES_URL=window.OCL_RESOURCES_URL||'vendor/openchemlib/resources.json';window.__NMRX_HOSE=window.__NMRX_HOSE||{};(function(){var f=window.fetch;window.fetch=function(u){var s=String(u);if(/resources\.json$/.test(s)&&typeof window.__NMRX_RES==='string'){var t=window.__NMRX_RES;return Promise.resolve({ok:true,status:200,text:function(){return Promise.resolve(t);},json:function(){return Promise.resolve(JSON.parse(t));}});}var m=/data\/hose_(\w+)\.json$/.exec(s);if(m&&window.__NMRX_HOSE[m[1]]){var d=window.__NMRX_HOSE[m[1]];return Promise.resolve({ok:true,json:function(){return Promise.resolve(d);}});}return f?f.apply(this,arguments):Promise.reject(new Error('offline'));};})();
 (() => {
-  // nmr/js/spin.js
+  // js/spin.js
   function binom(n, k) {
     if (k < 0 || k > n) return 0;
     let r = 1;
@@ -309,7 +309,7 @@
     return y;
   }
 
-  // nmr/js/firstorder.js
+  // js/firstorder.js
   function merge(f, w, tol = 1e-6) {
     const idx = f.map((_, i) => i).sort((a, b) => f[a] - f[b]);
     const F = [], W = [];
@@ -421,7 +421,7 @@
     });
   }
 
-  // nmr/data/solvents.js
+  // data/solvents.js
   var SOLVENTS = {
     "CDCl3": { label: "CDCl\u2083", residual: [{ name: "CHCl\u2083", delta: 7.26, nD: 0, JHD: 0 }], water: 1.56, c13: [{ delta: 77.16, nD: 1, JCD: 32 }] },
     "DMSO-d6": { label: "DMSO-d\u2086", residual: [{ name: "DMSO-d\u2085", delta: 2.5, nD: 2, JHD: 1.9 }], water: 3.33, c13: [{ delta: 39.52, nD: 3, JCD: 21 }] },
@@ -843,7 +843,46 @@
     ] }
   ];
 
-  // nmr/js/lessons.js
+  // js/impspin.js
+  function impuritySpinLines(simulate2, imp, sys, idx, solvent, hzPerPpm) {
+    if (!sys || !idx.length) return null;
+    const keep = sys.groups.map((_, k) => k).filter((k) => idx.includes(sys.groups[k].row));
+    const ex = (k) => !!imp.groups[sys.groups[k].row].exchangeable;
+    const groups = keep.map((k) => ({ nu: imp.groups[sys.groups[k].row].at[solvent] * hzPerPpm, n: sys.groups[k].n }));
+    const J = keep.map((a) => keep.map((b) => ex(a) || ex(b) ? 0 : sys.J[a][b]));
+    const r = simulate2(groups, J, { mode: "quantum", maxDim: 256 });
+    return { freq: r.freq, inten: r.inten, owner: r.owner.map((o) => idx.indexOf(sys.groups[keep[o]].row)) };
+  }
+
+  // data/impurity_spins.js
+  var IMP_SPINS = {
+    allylOAc: { "smiles": "CC(=O)OCC=C", "groups": [{ "row": 4, "n": 3 }, { "row": 3, "n": 2 }, { "row": 0, "n": 1 }, { "row": 2, "n": 1 }, { "row": 1, "n": 1 }], "J": [[0, 0, 0, 0, 0], [0, 0, 7, -1.5, -1.5], [0, 7, 0, 10.5, 16], [0, -1.5, 10.5, 0, 1.5], [0, -1.5, 16, 1.5, 0]] },
+    benzaldehyde: { "smiles": "O=Cc1ccccc1", "groups": [{ "row": 0, "n": 1 }, { "row": 1, "n": 1 }, { "row": 2, "n": 1 }, { "row": 3, "n": 1 }, { "row": 2, "n": 1 }, { "row": 1, "n": 1 }], "J": [[0, 0, 0, 0, 0, 0], [0, 0, 7.8, 1.6, 0, 1.6], [0, 7.8, 0, 7.8, 1.6, 0], [0, 1.6, 7.8, 0, 7.8, 1.6], [0, 0, 1.6, 7.8, 0, 7.8], [0, 1.6, 0, 1.6, 7.8, 0]] },
+    cyclohexanone: { "smiles": "O=C1CCCCC1", "groups": [{ "row": 0, "n": 2 }, { "row": 1, "n": 2 }, { "row": 2, "n": 2 }, { "row": 1, "n": 2 }, { "row": 0, "n": 2 }], "J": [[0, 7, 0, 0, 0], [7, 0, 7, 0, 0], [0, 7, 0, 7, 0], [0, 0, 7, 0, 7], [0, 0, 0, 7, 0]] },
+    diallylcarb: { "smiles": "C=CCOC(=O)OCC=C", "groups": [{ "row": 1, "n": 1 }, { "row": 2, "n": 1 }, { "row": 0, "n": 1 }, { "row": 3, "n": 2 }, { "row": 3, "n": 2 }, { "row": 0, "n": 1 }, { "row": 2, "n": 1 }, { "row": 1, "n": 1 }], "J": [[0, 1.5, 16, -1.5, 0, 0, 0, 0], [1.5, 0, 10.5, -1.5, 0, 0, 0, 0], [16, 10.5, 0, 7, 0, 0, 0, 0], [-1.5, -1.5, 7, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 7, -1.5, -1.5], [0, 0, 0, 0, 7, 0, 10.5, 16], [0, 0, 0, 0, -1.5, 10.5, 0, 1.5], [0, 0, 0, 0, -1.5, 16, 1.5, 0]] },
+    ether: { "smiles": "CCOCC", "groups": [{ "row": 0, "n": 3 }, { "row": 1, "n": 2 }, { "row": 1, "n": 2 }, { "row": 0, "n": 3 }], "J": [[0, 7, 0, 0], [7, 0, 0, 0], [0, 0, 0, 7], [0, 0, 7, 0]] },
+    diglyme: { "smiles": "COCCOCCOC", "groups": [{ "row": 2, "n": 3 }, { "row": 1, "n": 2 }, { "row": 0, "n": 2 }, { "row": 0, "n": 2 }, { "row": 1, "n": 2 }, { "row": 2, "n": 3 }], "J": [[0, 0, 0, 0, 0, 0], [0, 0, 7, 0, 0, 0], [0, 7, 0, 0, 0, 0], [0, 0, 0, 0, 7, 0], [0, 0, 0, 7, 0, 0], [0, 0, 0, 0, 0, 0]] },
+    ethanol: { "smiles": "CCO", "groups": [{ "row": 0, "n": 3 }, { "row": 1, "n": 2 }, { "row": 2, "n": 1 }], "J": [[0, 7, 0], [7, 0, 0], [0, 0, 0]] },
+    etoac: { "smiles": "CC(=O)OCC", "groups": [{ "row": 0, "n": 3 }, { "row": 1, "n": 2 }, { "row": 2, "n": 3 }], "J": [[0, 0, 0], [0, 0, 7], [0, 7, 0]] },
+    mek: { "smiles": "CC(=O)CC", "groups": [{ "row": 0, "n": 3 }, { "row": 1, "n": 2 }, { "row": 2, "n": 3 }], "J": [[0, 0, 0], [0, 0, 7], [0, 7, 0]] },
+    furan: { "smiles": "c1ccoc1", "groups": [{ "row": 1, "n": 1 }, { "row": 1, "n": 1 }, { "row": 0, "n": 1 }, { "row": 0, "n": 1 }], "J": [[0, 7.8, 1.6, 5.5], [7.8, 0, 5.5, 1.6], [1.6, 5.5, 0, 1.6], [5.5, 1.6, 1.6, 0]] },
+    hexane: { "smiles": "CCCCCC", "groups": [{ "row": 0, "n": 3 }, { "row": 1, "n": 2 }, { "row": 1, "n": 2 }, { "row": 1, "n": 2 }, { "row": 1, "n": 2 }, { "row": 0, "n": 3 }], "J": [[0, 7, 0, 0, 0, 0], [7, 0, 7, 0, 0, 0], [0, 7, 0, 7, 0, 0], [0, 0, 7, 0, 7, 0], [0, 0, 0, 7, 0, 7], [0, 0, 0, 0, 7, 0]] },
+    pentane: { "smiles": "CCCCC", "groups": [{ "row": 0, "n": 3 }, { "row": 1, "n": 2 }, { "row": 1, "n": 2 }, { "row": 1, "n": 2 }, { "row": 0, "n": 3 }], "J": [[0, 7, 0, 0, 0], [7, 0, 7, 0, 0], [0, 7, 0, 7, 0], [0, 0, 7, 0, 7], [0, 0, 0, 7, 0]] },
+    propane: { "smiles": "CCC", "groups": [{ "row": 0, "n": 3 }, { "row": 1, "n": 2 }, { "row": 0, "n": 3 }], "J": [[0, 7, 0], [7, 0, 7], [0, 7, 0]] },
+    ipa: { "smiles": "CC(C)O", "groups": [{ "row": 0, "n": 3 }, { "row": 1, "n": 1 }, { "row": 0, "n": 3 }], "J": [[0, 7, 0], [7, 0, 7], [0, 7, 0]] },
+    propylene: { "smiles": "CC=C", "groups": [{ "row": 0, "n": 3 }, { "row": 3, "n": 1 }, { "row": 1, "n": 1 }, { "row": 2, "n": 1 }], "J": [[0, 7, -1.5, -1.5], [7, 0, 10.5, 16], [-1.5, 10.5, 0, 1.5], [-1.5, 16, 1.5, 0]] },
+    pyridine: { "smiles": "c1ccncc1", "groups": [{ "row": 2, "n": 1 }, { "row": 1, "n": 1 }, { "row": 0, "n": 1 }, { "row": 0, "n": 1 }, { "row": 1, "n": 1 }], "J": [[0, 7.8, 1.6, 1.6, 7.8], [7.8, 0, 5.5, 0, 1.6], [1.6, 5.5, 0, 1.6, 0], [1.6, 0, 1.6, 0, 5.5], [7.8, 1.6, 0, 5.5, 0]] },
+    pyrrole: { "smiles": "c1cc[nH]c1", "groups": [{ "row": 2, "n": 1 }, { "row": 2, "n": 1 }, { "row": 1, "n": 1 }, { "row": 0, "n": 1 }, { "row": 1, "n": 1 }], "J": [[0, 7.8, 1.6, 0, 5.5], [7.8, 0, 5.5, 0, 1.6], [1.6, 5.5, 0, 0, 1.6], [0, 0, 0, 0, 0], [5.5, 1.6, 1.6, 0, 0]] },
+    pyrrolidine: { "smiles": "C1CCNC1", "groups": [{ "row": 1, "n": 2 }, { "row": 1, "n": 2 }, { "row": 0, "n": 2 }, { "row": 0, "n": 2 }], "J": [[0, 7, 0, 7], [7, 0, 7, 0], [0, 7, 0, 0], [7, 0, 0, 0]] },
+    thf: { "smiles": "C1CCOC1", "groups": [{ "row": 1, "n": 2 }, { "row": 1, "n": 2 }, { "row": 0, "n": 2 }, { "row": 0, "n": 2 }], "J": [[0, 7, 0, 7], [7, 0, 7, 0], [0, 7, 0, 0], [7, 0, 0, 0]] },
+    toluene: { "smiles": "Cc1ccccc1", "groups": [{ "row": 0, "n": 3 }, { "row": 1, "n": 1 }, { "row": 2, "n": 1 }, { "row": 1, "n": 1 }, { "row": 2, "n": 1 }, { "row": 1, "n": 1 }], "J": [[0, 0, 0, 0, 0, 0], [0, 0, 7.8, 1.6, 0, 1.6], [0, 7.8, 0, 7.8, 1.6, 0], [0, 1.6, 7.8, 0, 7.8, 1.6], [0, 0, 1.6, 7.8, 0, 7.8], [0, 1.6, 0, 1.6, 7.8, 0]] },
+    et3n: { "smiles": "CCN(CC)CC", "groups": [{ "row": 0, "n": 3 }, { "row": 1, "n": 2 }, { "row": 1, "n": 2 }, { "row": 0, "n": 3 }, { "row": 1, "n": 2 }, { "row": 0, "n": 3 }], "J": [[0, 7, 0, 0, 0, 0], [7, 0, 0, 0, 0, 0], [0, 0, 0, 7, 0, 0], [0, 0, 7, 0, 0, 0], [0, 0, 0, 0, 0, 7], [0, 0, 0, 0, 7, 0]] }
+  };
+
+  // data/twod_lessons.js
+  var TWOD = { "etoac": { "name": "ethyl acetate", "smiles": "CCOC(C)=O", "formula": "C4H8O2", "atoms": [{ "x": 3.46, "y": 0.5, "el": "C", "h": 3 }, { "x": 2.6, "y": 0, "el": "C", "h": 2 }, { "x": 1.73, "y": 0.5, "el": "O", "h": 0 }, { "x": 0.87, "y": 0, "el": "C", "h": 0 }, { "x": 0.87, "y": -1, "el": "C", "h": 3 }, { "x": 0, "y": 0.5, "el": "O", "h": 0 }], "bonds": [[0, 1, 1], [1, 2, 1], [2, 3, 1], [3, 4, 1], [3, 5, 2]], "H": [{ "label": "c", "delta": 1.29, "n": 3, "parents": [0], "ex": false, "mult": "t" }, { "label": "a", "delta": 4.1, "n": 2, "parents": [1], "ex": false, "mult": "q" }, { "label": "b", "delta": 2.06, "n": 3, "parents": [4], "ex": false, "mult": "s" }], "J": [[0, 7, 0], [7, 0, 0], [0, 0, 0]], "C": [{ "delta": 170.7, "members": [3], "nH": 0 }, { "delta": 60.4, "members": [1], "nH": 2 }, { "delta": 20.9, "members": [4], "nH": 3 }, { "delta": 14.2, "members": [0], "nH": 3 }], "peaks": { "cosy": [{ "x": 1.29, "y": 1.29, "I": 1, "sign": 1, "diag": true, "a": [0], "b": [0], "ga": "c", "gb": "c", "text": "diagonal: c (1.29 ppm)" }, { "x": 4.1, "y": 4.1, "I": 1, "sign": 1, "diag": true, "a": [1], "b": [1], "ga": "a", "gb": "a", "text": "diagonal: a (4.10 ppm)" }, { "x": 2.06, "y": 2.06, "I": 1, "sign": 1, "diag": true, "a": [4], "b": [4], "ga": "b", "gb": "b", "text": "diagonal: b (2.06 ppm)" }, { "x": 1.29, "y": 4.1, "I": 0.58, "sign": 1, "diag": false, "a": [0], "b": [1], "ga": "c", "gb": "a", "text": "c \u2194 a: coupled, J \u2248 7.0 Hz" }, { "x": 4.1, "y": 1.29, "I": 0.58, "sign": 1, "diag": false, "a": [1], "b": [0], "ga": "a", "gb": "c", "text": "c \u2194 a: coupled, J \u2248 7.0 Hz" }], "hsqc": [{ "x": 1.29, "y": 14.2, "I": 1, "sign": 1, "diag": false, "a": [0], "b": [0], "ga": "c", "gb": null, "text": "c (1.29) on a CH3 carbon at 14.2 ppm" }, { "x": 4.1, "y": 60.4, "I": 1, "sign": -1, "diag": false, "a": [1], "b": [1], "ga": "a", "gb": null, "text": "a (4.10) on a CH2 carbon at 60.4 ppm (CH\u2082: negative)" }, { "x": 2.06, "y": 20.9, "I": 1, "sign": 1, "diag": false, "a": [4], "b": [4], "ga": "b", "gb": null, "text": "b (2.06) on a CH3 carbon at 20.9 ppm" }], "hmbc": [{ "x": 1.29, "y": 60.4, "I": 0.5, "sign": 1, "diag": false, "a": [0], "b": [1], "ga": "c", "gb": null, "text": "c (1.29) \u2192 carbon at 60.4 ppm, 2 bonds (2J)" }, { "x": 4.1, "y": 170.7, "I": 1, "sign": 1, "diag": false, "a": [1], "b": [3], "ga": "a", "gb": null, "text": "a (4.10) \u2192 carbon at 170.7 ppm, 3 bonds (3J)" }, { "x": 4.1, "y": 14.2, "I": 0.5, "sign": 1, "diag": false, "a": [1], "b": [0], "ga": "a", "gb": null, "text": "a (4.10) \u2192 carbon at 14.2 ppm, 2 bonds (2J)" }, { "x": 2.06, "y": 170.7, "I": 0.5, "sign": 1, "diag": false, "a": [4], "b": [3], "ga": "b", "gb": null, "text": "b (2.06) \u2192 carbon at 170.7 ppm, 2 bonds (2J)" }] } }, "propanol": { "name": "1-propanol", "smiles": "CCCO", "formula": "C3H8O", "atoms": [{ "x": 2.6, "y": 0, "el": "C", "h": 3 }, { "x": 1.73, "y": 0.5, "el": "C", "h": 2 }, { "x": 0.87, "y": 0, "el": "C", "h": 2 }, { "x": 0, "y": 0.5, "el": "O", "h": 1 }], "bonds": [[0, 1, 1], [1, 2, 1], [2, 3, 1]], "H": [{ "label": "d", "delta": 0.94, "n": 3, "parents": [0], "ex": false, "mult": "t" }, { "label": "c", "delta": 1.49, "n": 2, "parents": [1], "ex": false, "mult": "sext" }, { "label": "b", "delta": 3.5, "n": 2, "parents": [2], "ex": false, "mult": "t" }, { "label": "a", "delta": 3.71, "n": 1, "parents": [3], "ex": true, "mult": "br s" }], "J": [[0, 7, 0, 0], [7, 0, 7, 0], [0, 7, 0, 0], [0, 0, 0, 0]], "C": [{ "delta": 63.6, "members": [2], "nH": 2 }, { "delta": 25.8, "members": [1], "nH": 2 }, { "delta": 10, "members": [0], "nH": 3 }], "peaks": { "cosy": [{ "x": 0.94, "y": 0.94, "I": 1, "sign": 1, "diag": true, "a": [0], "b": [0], "ga": "d", "gb": "d", "text": "diagonal: d (0.94 ppm)" }, { "x": 1.49, "y": 1.49, "I": 1, "sign": 1, "diag": true, "a": [1], "b": [1], "ga": "c", "gb": "c", "text": "diagonal: c (1.49 ppm)" }, { "x": 3.5, "y": 3.5, "I": 1, "sign": 1, "diag": true, "a": [2], "b": [2], "ga": "b", "gb": "b", "text": "diagonal: b (3.50 ppm)" }, { "x": 3.71, "y": 3.71, "I": 1, "sign": 1, "diag": true, "a": [3], "b": [3], "ga": "a", "gb": "a", "text": "diagonal: a* (3.71 ppm)" }, { "x": 0.94, "y": 1.49, "I": 0.58, "sign": 1, "diag": false, "a": [0], "b": [1], "ga": "d", "gb": "c", "text": "d \u2194 c: coupled, J \u2248 7.0 Hz" }, { "x": 1.49, "y": 0.94, "I": 0.58, "sign": 1, "diag": false, "a": [1], "b": [0], "ga": "c", "gb": "d", "text": "d \u2194 c: coupled, J \u2248 7.0 Hz" }, { "x": 1.49, "y": 3.5, "I": 0.58, "sign": 1, "diag": false, "a": [1], "b": [2], "ga": "c", "gb": "b", "text": "c \u2194 b: coupled, J \u2248 7.0 Hz" }, { "x": 3.5, "y": 1.49, "I": 0.58, "sign": 1, "diag": false, "a": [2], "b": [1], "ga": "b", "gb": "c", "text": "c \u2194 b: coupled, J \u2248 7.0 Hz" }], "hsqc": [{ "x": 0.94, "y": 10, "I": 1, "sign": 1, "diag": false, "a": [0], "b": [0], "ga": "d", "gb": null, "text": "d (0.94) on a CH3 carbon at 10.0 ppm" }, { "x": 1.49, "y": 25.8, "I": 1, "sign": -1, "diag": false, "a": [1], "b": [1], "ga": "c", "gb": null, "text": "c (1.49) on a CH2 carbon at 25.8 ppm (CH\u2082: negative)" }, { "x": 3.5, "y": 63.6, "I": 1, "sign": -1, "diag": false, "a": [2], "b": [2], "ga": "b", "gb": null, "text": "b (3.50) on a CH2 carbon at 63.6 ppm (CH\u2082: negative)" }], "hmbc": [{ "x": 0.94, "y": 63.6, "I": 1, "sign": 1, "diag": false, "a": [0], "b": [2], "ga": "d", "gb": null, "text": "d (0.94) \u2192 carbon at 63.6 ppm, 3 bonds (3J)" }, { "x": 0.94, "y": 25.8, "I": 0.5, "sign": 1, "diag": false, "a": [0], "b": [1], "ga": "d", "gb": null, "text": "d (0.94) \u2192 carbon at 25.8 ppm, 2 bonds (2J)" }, { "x": 1.49, "y": 63.6, "I": 0.5, "sign": 1, "diag": false, "a": [1], "b": [2], "ga": "c", "gb": null, "text": "c (1.49) \u2192 carbon at 63.6 ppm, 2 bonds (2J)" }, { "x": 1.49, "y": 10, "I": 0.5, "sign": 1, "diag": false, "a": [1], "b": [0], "ga": "c", "gb": null, "text": "c (1.49) \u2192 carbon at 10.0 ppm, 2 bonds (2J)" }, { "x": 3.5, "y": 25.8, "I": 0.5, "sign": 1, "diag": false, "a": [2], "b": [1], "ga": "b", "gb": null, "text": "b (3.50) \u2192 carbon at 25.8 ppm, 2 bonds (2J)" }, { "x": 3.5, "y": 10, "I": 1, "sign": 1, "diag": false, "a": [2], "b": [0], "ga": "b", "gb": null, "text": "b (3.50) \u2192 carbon at 10.0 ppm, 3 bonds (3J)" }] } }, "cinnamate": { "name": "ethyl cinnamate", "smiles": "CCOC(=O)/C=C/c1ccccc1", "formula": "C11H12O2", "atoms": [{ "x": 5.2, "y": 0.5, "el": "C", "h": 3 }, { "x": 4.33, "y": 0, "el": "C", "h": 2 }, { "x": 3.46, "y": 0.5, "el": "O", "h": 0 }, { "x": 2.6, "y": 0, "el": "C", "h": 0 }, { "x": 2.6, "y": -1, "el": "O", "h": 0 }, { "x": 1.73, "y": 0.5, "el": "C", "h": 1 }, { "x": 0.87, "y": 0, "el": "C", "h": 1 }, { "x": 0, "y": 0.5, "el": "C", "h": 0 }, { "x": -0.87, "y": 0, "el": "C", "h": 1 }, { "x": -1.73, "y": 0.5, "el": "C", "h": 1 }, { "x": -1.73, "y": 1.5, "el": "C", "h": 1 }, { "x": -0.87, "y": 2, "el": "C", "h": 1 }, { "x": 0, "y": 1.5, "el": "C", "h": 1 }], "bonds": [[0, 1, 1], [1, 2, 1], [2, 3, 1], [3, 4, 2], [3, 5, 1], [5, 6, 2], [6, 7, 1], [7, 8, 2], [8, 9, 1], [9, 10, 2], [10, 11, 1], [11, 12, 2], [7, 12, 1]], "H": [{ "label": "g", "delta": 1.29, "n": 3, "parents": [0], "ex": false, "mult": "t" }, { "label": "f", "delta": 4.25, "n": 2, "parents": [1], "ex": false, "mult": "q" }, { "label": "e", "delta": 6.43, "n": 1, "parents": [5], "ex": false, "mult": "d" }, { "label": "a", "delta": 7.62, "n": 1, "parents": [6], "ex": false, "mult": "d" }, { "label": "b", "delta": 7.53, "n": 1, "parents": [8], "ex": false, "mult": "dd" }, { "label": "c", "delta": 7.35, "n": 1, "parents": [9], "ex": false, "mult": "t (2nd order)" }, { "label": "d", "delta": 7.35, "n": 1, "parents": [10], "ex": false, "mult": "tt (2nd order)" }, { "label": "c", "delta": 7.35, "n": 1, "parents": [11], "ex": false, "mult": "t (2nd order)" }, { "label": "b", "delta": 7.53, "n": 1, "parents": [12], "ex": false, "mult": "dd" }], "J": [[0, 7, 0, 0, 0, 0, 0, 0, 0], [7, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 16, 0, 0, 0, 0, 0], [0, 0, 16, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 7.8, 1.6, 0, 1.6], [0, 0, 0, 0, 7.8, 0, 7.8, 1.6, 0], [0, 0, 0, 0, 1.6, 7.8, 0, 7.8, 1.6], [0, 0, 0, 0, 0, 1.6, 7.8, 0, 7.8], [0, 0, 0, 0, 1.6, 0, 1.6, 7.8, 0]], "C": [{ "delta": 167.1, "members": [3], "nH": 0 }, { "delta": 146.3, "members": [6], "nH": 1 }, { "delta": 134.6, "members": [7], "nH": 0 }, { "delta": 128.5, "members": [9, 11], "nH": 1 }, { "delta": 128.1, "members": [10], "nH": 1 }, { "delta": 127.5, "members": [8, 12], "nH": 1 }, { "delta": 115.2, "members": [5], "nH": 1 }, { "delta": 61.2, "members": [1], "nH": 2 }, { "delta": 14.2, "members": [0], "nH": 3 }], "peaks": { "cosy": [{ "x": 1.29, "y": 1.29, "I": 1, "sign": 1, "diag": true, "a": [0], "b": [0], "ga": "g", "gb": "g", "text": "diagonal: g (1.29 ppm)" }, { "x": 4.25, "y": 4.25, "I": 1, "sign": 1, "diag": true, "a": [1], "b": [1], "ga": "f", "gb": "f", "text": "diagonal: f (4.25 ppm)" }, { "x": 6.43, "y": 6.43, "I": 1, "sign": 1, "diag": true, "a": [5], "b": [5], "ga": "e", "gb": "e", "text": "diagonal: e (6.43 ppm)" }, { "x": 7.62, "y": 7.62, "I": 1, "sign": 1, "diag": true, "a": [6], "b": [6], "ga": "a", "gb": "a", "text": "diagonal: a (7.62 ppm)" }, { "x": 7.53, "y": 7.53, "I": 1, "sign": 1, "diag": true, "a": [8], "b": [8], "ga": "b", "gb": "b", "text": "diagonal: b (7.53 ppm)" }, { "x": 7.35, "y": 7.35, "I": 1, "sign": 1, "diag": true, "a": [9], "b": [9], "ga": "c", "gb": "c", "text": "diagonal: c (7.35 ppm)" }, { "x": 1.29, "y": 4.25, "I": 0.58, "sign": 1, "diag": false, "a": [0], "b": [1], "ga": "g", "gb": "f", "text": "g \u2194 f: coupled, J \u2248 7.0 Hz" }, { "x": 4.25, "y": 1.29, "I": 0.58, "sign": 1, "diag": false, "a": [1], "b": [0], "ga": "f", "gb": "g", "text": "g \u2194 f: coupled, J \u2248 7.0 Hz" }, { "x": 6.43, "y": 7.62, "I": 1, "sign": 1, "diag": false, "a": [5], "b": [6], "ga": "e", "gb": "a", "text": "e \u2194 a: coupled, J \u2248 16.0 Hz" }, { "x": 7.62, "y": 6.43, "I": 1, "sign": 1, "diag": false, "a": [6], "b": [5], "ga": "a", "gb": "e", "text": "e \u2194 a: coupled, J \u2248 16.0 Hz" }, { "x": 7.53, "y": 7.35, "I": 0.65, "sign": 1, "diag": false, "a": [8], "b": [9], "ga": "b", "gb": "c", "text": "b \u2194 c: coupled, J \u2248 7.8 Hz" }, { "x": 7.35, "y": 7.53, "I": 0.65, "sign": 1, "diag": false, "a": [9], "b": [8], "ga": "c", "gb": "b", "text": "b \u2194 c: coupled, J \u2248 7.8 Hz" }], "hsqc": [{ "x": 1.29, "y": 14.2, "I": 1, "sign": 1, "diag": false, "a": [0], "b": [0], "ga": "g", "gb": null, "text": "g (1.29) on a CH3 carbon at 14.2 ppm" }, { "x": 4.25, "y": 61.2, "I": 1, "sign": -1, "diag": false, "a": [1], "b": [1], "ga": "f", "gb": null, "text": "f (4.25) on a CH2 carbon at 61.2 ppm (CH\u2082: negative)" }, { "x": 6.43, "y": 115.2, "I": 1, "sign": 1, "diag": false, "a": [5], "b": [5], "ga": "e", "gb": null, "text": "e (6.43) on a CH carbon at 115.2 ppm" }, { "x": 7.62, "y": 146.3, "I": 1, "sign": 1, "diag": false, "a": [6], "b": [6], "ga": "a", "gb": null, "text": "a (7.62) on a CH carbon at 146.3 ppm" }, { "x": 7.53, "y": 127.5, "I": 1, "sign": 1, "diag": false, "a": [8], "b": [8, 12], "ga": "b", "gb": null, "text": "b (7.53) on a CH carbon at 127.5 ppm" }, { "x": 7.35, "y": 128.5, "I": 1, "sign": 1, "diag": false, "a": [9], "b": [9, 11], "ga": "c", "gb": null, "text": "c (7.35) on a CH carbon at 128.5 ppm" }, { "x": 7.35, "y": 128.1, "I": 1, "sign": 1, "diag": false, "a": [10], "b": [10], "ga": "d", "gb": null, "text": "d (7.35) on a CH carbon at 128.1 ppm" }], "hmbc": [{ "x": 1.29, "y": 61.2, "I": 0.5, "sign": 1, "diag": false, "a": [0], "b": [1], "ga": "g", "gb": null, "text": "g (1.29) \u2192 carbon at 61.2 ppm, 2 bonds (2J)" }, { "x": 4.25, "y": 167.1, "I": 1, "sign": 1, "diag": false, "a": [1], "b": [3], "ga": "f", "gb": null, "text": "f (4.25) \u2192 carbon at 167.1 ppm, 3 bonds (3J)" }, { "x": 4.25, "y": 14.2, "I": 0.5, "sign": 1, "diag": false, "a": [1], "b": [0], "ga": "f", "gb": null, "text": "f (4.25) \u2192 carbon at 14.2 ppm, 2 bonds (2J)" }, { "x": 6.43, "y": 167.1, "I": 0.5, "sign": 1, "diag": false, "a": [5], "b": [3], "ga": "e", "gb": null, "text": "e (6.43) \u2192 carbon at 167.1 ppm, 2 bonds (2J)" }, { "x": 6.43, "y": 146.3, "I": 0.5, "sign": 1, "diag": false, "a": [5], "b": [6], "ga": "e", "gb": null, "text": "e (6.43) \u2192 carbon at 146.3 ppm, 2 bonds (2J)" }, { "x": 6.43, "y": 134.6, "I": 1, "sign": 1, "diag": false, "a": [5], "b": [7], "ga": "e", "gb": null, "text": "e (6.43) \u2192 carbon at 134.6 ppm, 3 bonds (3J)" }, { "x": 7.62, "y": 167.1, "I": 1, "sign": 1, "diag": false, "a": [6], "b": [3], "ga": "a", "gb": null, "text": "a (7.62) \u2192 carbon at 167.1 ppm, 3 bonds (3J)" }, { "x": 7.62, "y": 134.6, "I": 0.5, "sign": 1, "diag": false, "a": [6], "b": [7], "ga": "a", "gb": null, "text": "a (7.62) \u2192 carbon at 134.6 ppm, 2 bonds (2J)" }, { "x": 7.62, "y": 127.5, "I": 1, "sign": 1, "diag": false, "a": [6], "b": [8, 12], "ga": "a", "gb": null, "text": "a (7.62) \u2192 carbon at 127.5 ppm, 3 bonds (3J)" }, { "x": 7.62, "y": 115.2, "I": 0.5, "sign": 1, "diag": false, "a": [6], "b": [5], "ga": "a", "gb": null, "text": "a (7.62) \u2192 carbon at 115.2 ppm, 2 bonds (2J)" }, { "x": 7.53, "y": 146.3, "I": 1, "sign": 1, "diag": false, "a": [8], "b": [6], "ga": "b", "gb": null, "text": "b (7.53) \u2192 carbon at 146.3 ppm, 3 bonds (3J)" }, { "x": 7.53, "y": 134.6, "I": 0.5, "sign": 1, "diag": false, "a": [8], "b": [7], "ga": "b", "gb": null, "text": "b (7.53) \u2192 carbon at 134.6 ppm, 2 bonds (2J)" }, { "x": 7.53, "y": 128.5, "I": 0.5, "sign": 1, "diag": false, "a": [8], "b": [9, 11], "ga": "b", "gb": null, "text": "b (7.53) \u2192 carbon at 128.5 ppm, 2 bonds (2J)" }, { "x": 7.53, "y": 128.1, "I": 1, "sign": 1, "diag": false, "a": [8], "b": [10], "ga": "b", "gb": null, "text": "b (7.53) \u2192 carbon at 128.1 ppm, 3 bonds (3J)" }, { "x": 7.53, "y": 127.5, "I": 1, "sign": 1, "diag": false, "a": [8], "b": [8, 12], "ga": "b", "gb": null, "text": "b (7.53) \u2192 carbon at 127.5 ppm, 3 bonds (3J)" }, { "x": 7.35, "y": 134.6, "I": 1, "sign": 1, "diag": false, "a": [9], "b": [7], "ga": "c", "gb": null, "text": "c (7.35) \u2192 carbon at 134.6 ppm, 3 bonds (3J)" }, { "x": 7.35, "y": 128.5, "I": 1, "sign": 1, "diag": false, "a": [9], "b": [9, 11], "ga": "c", "gb": null, "text": "c (7.35) \u2192 carbon at 128.5 ppm, 3 bonds (3J)" }, { "x": 7.35, "y": 128.1, "I": 0.5, "sign": 1, "diag": false, "a": [9], "b": [10], "ga": "c", "gb": null, "text": "c (7.35) \u2192 carbon at 128.1 ppm, 2 bonds (2J)" }, { "x": 7.35, "y": 127.5, "I": 1, "sign": 1, "diag": false, "a": [9], "b": [8, 12], "ga": "c", "gb": null, "text": "c (7.35) \u2192 carbon at 127.5 ppm, 2 bonds (2J)" }] } }, "unknown": { "name": "ethyl propanoate", "smiles": "CCOC(=O)CC", "formula": "C5H10O2", "atoms": [{ "x": 4.33, "y": 0, "el": "C", "h": 3 }, { "x": 3.46, "y": 0.5, "el": "C", "h": 2 }, { "x": 2.6, "y": 0, "el": "O", "h": 0 }, { "x": 1.73, "y": 0.5, "el": "C", "h": 0 }, { "x": 1.73, "y": 1.5, "el": "O", "h": 0 }, { "x": 0.87, "y": 0, "el": "C", "h": 2 }, { "x": 0, "y": 0.5, "el": "C", "h": 3 }], "bonds": [[0, 1, 1], [1, 2, 1], [2, 3, 1], [3, 4, 2], [3, 5, 1], [5, 6, 1]], "H": [{ "label": "c", "delta": 1.29, "n": 3, "parents": [0], "ex": false, "mult": "t" }, { "label": "a", "delta": 4.25, "n": 2, "parents": [1], "ex": false, "mult": "q" }, { "label": "b", "delta": 2.35, "n": 2, "parents": [5], "ex": false, "mult": "q" }, { "label": "d", "delta": 1.14, "n": 3, "parents": [6], "ex": false, "mult": "t" }], "J": [[0, 7, 0, 0], [7, 0, 0, 0], [0, 0, 0, 7], [0, 0, 7, 0]], "C": [{ "delta": 172.4, "members": [3], "nH": 0 }, { "delta": 61.2, "members": [1], "nH": 2 }, { "delta": 27.7, "members": [5], "nH": 2 }, { "delta": 14.2, "members": [0], "nH": 3 }, { "delta": 9.1, "members": [6], "nH": 3 }], "peaks": { "cosy": [{ "x": 1.29, "y": 1.29, "I": 1, "sign": 1, "diag": true, "a": [0], "b": [0], "ga": "c", "gb": "c", "text": "diagonal: c (1.29 ppm)" }, { "x": 4.25, "y": 4.25, "I": 1, "sign": 1, "diag": true, "a": [1], "b": [1], "ga": "a", "gb": "a", "text": "diagonal: a (4.25 ppm)" }, { "x": 2.35, "y": 2.35, "I": 1, "sign": 1, "diag": true, "a": [5], "b": [5], "ga": "b", "gb": "b", "text": "diagonal: b (2.35 ppm)" }, { "x": 1.14, "y": 1.14, "I": 1, "sign": 1, "diag": true, "a": [6], "b": [6], "ga": "d", "gb": "d", "text": "diagonal: d (1.14 ppm)" }, { "x": 1.29, "y": 4.25, "I": 0.58, "sign": 1, "diag": false, "a": [0], "b": [1], "ga": "c", "gb": "a", "text": "c \u2194 a: coupled, J \u2248 7.0 Hz" }, { "x": 4.25, "y": 1.29, "I": 0.58, "sign": 1, "diag": false, "a": [1], "b": [0], "ga": "a", "gb": "c", "text": "c \u2194 a: coupled, J \u2248 7.0 Hz" }, { "x": 2.35, "y": 1.14, "I": 0.58, "sign": 1, "diag": false, "a": [5], "b": [6], "ga": "b", "gb": "d", "text": "b \u2194 d: coupled, J \u2248 7.0 Hz" }, { "x": 1.14, "y": 2.35, "I": 0.58, "sign": 1, "diag": false, "a": [6], "b": [5], "ga": "d", "gb": "b", "text": "b \u2194 d: coupled, J \u2248 7.0 Hz" }], "hsqc": [{ "x": 1.29, "y": 14.2, "I": 1, "sign": 1, "diag": false, "a": [0], "b": [0], "ga": "c", "gb": null, "text": "c (1.29) on a CH3 carbon at 14.2 ppm" }, { "x": 4.25, "y": 61.2, "I": 1, "sign": -1, "diag": false, "a": [1], "b": [1], "ga": "a", "gb": null, "text": "a (4.25) on a CH2 carbon at 61.2 ppm (CH\u2082: negative)" }, { "x": 2.35, "y": 27.7, "I": 1, "sign": -1, "diag": false, "a": [5], "b": [5], "ga": "b", "gb": null, "text": "b (2.35) on a CH2 carbon at 27.7 ppm (CH\u2082: negative)" }, { "x": 1.14, "y": 9.1, "I": 1, "sign": 1, "diag": false, "a": [6], "b": [6], "ga": "d", "gb": null, "text": "d (1.14) on a CH3 carbon at 9.1 ppm" }], "hmbc": [{ "x": 1.29, "y": 61.2, "I": 0.5, "sign": 1, "diag": false, "a": [0], "b": [1], "ga": "c", "gb": null, "text": "c (1.29) \u2192 carbon at 61.2 ppm, 2 bonds (2J)" }, { "x": 4.25, "y": 172.4, "I": 1, "sign": 1, "diag": false, "a": [1], "b": [3], "ga": "a", "gb": null, "text": "a (4.25) \u2192 carbon at 172.4 ppm, 3 bonds (3J)" }, { "x": 4.25, "y": 14.2, "I": 0.5, "sign": 1, "diag": false, "a": [1], "b": [0], "ga": "a", "gb": null, "text": "a (4.25) \u2192 carbon at 14.2 ppm, 2 bonds (2J)" }, { "x": 2.35, "y": 172.4, "I": 0.5, "sign": 1, "diag": false, "a": [5], "b": [3], "ga": "b", "gb": null, "text": "b (2.35) \u2192 carbon at 172.4 ppm, 2 bonds (2J)" }, { "x": 2.35, "y": 9.1, "I": 0.5, "sign": 1, "diag": false, "a": [5], "b": [6], "ga": "b", "gb": null, "text": "b (2.35) \u2192 carbon at 9.1 ppm, 2 bonds (2J)" }, { "x": 1.14, "y": 172.4, "I": 1, "sign": 1, "diag": false, "a": [6], "b": [3], "ga": "d", "gb": null, "text": "d (1.14) \u2192 carbon at 172.4 ppm, 3 bonds (3J)" }, { "x": 1.14, "y": 27.7, "I": 0.5, "sign": 1, "diag": false, "a": [6], "b": [5], "ga": "d", "gb": null, "text": "d (1.14) \u2192 carbon at 27.7 ppm, 2 bonds (2J)" }] } } };
+
+  // js/lessons.js
   {
     let plot = function(svg, { a, b, series, label, ymax, yscale = 1, mt = 22, mb = 34, ml = 14, mr = 14, extraPts = [] }) {
       const W = svg.clientWidth, H = svg.clientHeight;
@@ -1261,7 +1300,8 @@
           const ia = idx.indexOf(a), ib = idx.indexOf(b);
           if (ia >= 0 && ib >= 0) J[ia][ib] = J[ib][ia] = v;
         }
-        cur = { imp, molpct, sim: simulate(groups, J), groups: idx.map((i) => imp.groups[i]) };
+        const sim = impuritySpinLines(simulate, imp, IMP_SPINS[imp.id], idx, SOLV, MHZ) || simulate(groups, J);
+        cur = { imp, molpct, sim, groups: idx.map((i) => imp.groups[i]) };
         $("l11ans").value = "";
         $("l11read").textContent = "";
         draw();
@@ -1490,6 +1530,341 @@
         $("l13p").value = b.dataset.phi;
         draw();
       }));
+    }
+    {
+      let mapFig = function(svg, mol, kind, opt = {}) {
+        const W = svg.clientWidth, H = svg.clientHeight, col = C();
+        const narrow = W < 560;
+        const mw = narrow || opt.hideMol && kind === "1h" ? 0 : Math.round(W * 0.3);
+        let s = `<rect width="${W}" height="${H}" fill="transparent"/>`;
+        const peaks = opt.peaks || [];
+        const pk = opt.pick != null ? peaks[opt.pick] : null;
+        const hl = pk ? { a: pk.a, b: pk.b } : opt.hl;
+        if (mw && opt.hideMol) s += `<text x="${mw / 2}" y="${H / 2}" text-anchor="middle" font-size="22" font-weight="700" fill="${col.mute}">${opt.hideMol}</text><text x="${mw / 2}" y="${H / 2 + 22}" text-anchor="middle" font-size="12" fill="${col.mute}">structure hidden</text>`;
+        else if (mw) s += drawMol(mol, [0, 0, mw, H], hl, col);
+        else if (narrow && !opt.hideMol) s += drawMol(mol, [W - 150, 0, 150, 96], hl, col).replace(/font-size="14"/g, 'font-size="11"').replace(/font-size="12"/g, 'font-size="10"');
+        const hs = mol.H.map((g) => g.delta);
+        const xHi = Math.max(...hs) + 0.6, xLo = Math.max(-0.2, Math.min(...hs) - 0.6);
+        const x0 = mw + 54, x1 = W - 54, topH = kind === "1h" ? H - 60 : 70;
+        const y0 = narrow && !opt.hideMol && kind !== "1h" ? 104 : 8;
+        const X = (p) => x0 + (xHi - p) / (xHi - xLo) * (x1 - x0);
+        const n = 500, pp = Array.from({ length: n + 1 }, (_, i) => xHi - (xHi - xLo) * i / n);
+        hTrace(mol).f.forEach((f) => {
+          pp.push(f / 400);
+          pp.push(f / 400 + 3e-3);
+          pp.push(f / 400 - 3e-3);
+        });
+        pp.sort((a, b) => b - a);
+        const tr = traceAt(mol, pp), tm = Math.max(...tr) * 1.05;
+        const TY = (v) => y0 + topH - v / tm * (topH - 10);
+        s += `<path d="${pp.map((p, i) => (i ? "L" : "M") + X(p).toFixed(1) + "," + TY(tr[i]).toFixed(1)).join("")}" fill="none" stroke="${col.ink}" stroke-width="1.2"/>`;
+        const labs = /* @__PURE__ */ new Map();
+        mol.H.forEach((g) => {
+          if (!labs.has(g.label)) labs.set(g.label, g);
+        });
+        if (kind === "1h") {
+          s += `<line x1="${x0}" x2="${x1}" y1="${TY(0)}" y2="${TY(0)}" stroke="${col.ink}"/>`;
+          for (let t = Math.ceil(xLo); t <= xHi; t++) s += `<text x="${X(t)}" y="${TY(0) + 16}" text-anchor="middle" font-size="12" fill="${col.ink}">${t}</text>`;
+          s += `<text x="${x1}" y="${H - 4}" text-anchor="end" font-size="12" fill="${col.mute}">\xB9H \u03B4 (ppm)</text>`;
+          let lastX = -1e9, alt = 0;
+          for (const g of [...labs.values()].sort((p, q) => q.delta - p.delta)) {
+            const gx = X(g.delta);
+            alt = gx - lastX < 70 ? 1 - alt : 0;
+            lastX = gx;
+            const yy = y0 + alt * 30;
+            s += `<text x="${gx}" y="${yy + 14}" text-anchor="middle" font-size="12" font-weight="700" fill="${col.blue}">${g.label}</text><text x="${gx}" y="${yy + 28}" text-anchor="middle" font-size="11" fill="${col.mute}">${g.mult.replace(" (2nd order)", "")}, ${mol.H.filter((h) => h.label === g.label).reduce((a, h) => a + h.n, 0)}H</text>`;
+          }
+          svg.innerHTML = s;
+          return;
+        }
+        for (const g of labs.values()) s += `<text x="${X(g.delta)}" y="${y0 + 10}" text-anchor="middle" font-size="11" font-weight="700" fill="${col.blue}">${g.label}</text>`;
+        const my0 = y0 + topH + 6, my1 = H - 30;
+        const cs = mol.C.map((c) => c.delta);
+        const [yLo, yHi] = kind === "cosy" ? [xLo, xHi] : [Math.max(-5, Math.min(...cs) - 10), Math.max(...cs) + 10];
+        const Y = (p) => my0 + (p - yLo) / (yHi - yLo) * (my1 - my0);
+        s += `<rect x="${x0}" y="${my0}" width="${x1 - x0}" height="${my1 - my0}" fill="none" stroke="${col.ink}"/>`;
+        const xs = niceStep((xHi - xLo) / 6), ys = niceStep((yHi - yLo) / 6);
+        for (let t = Math.ceil(xLo / xs) * xs; t <= xHi; t += xs) s += `<line x1="${X(t)}" x2="${X(t)}" y1="${my1}" y2="${my1 + 4}" stroke="${col.ink}"/><text x="${X(t)}" y="${my1 + 17}" text-anchor="middle" font-size="11" fill="${col.ink}">${+t.toFixed(1)}</text>`;
+        for (let t = Math.ceil(yLo / ys) * ys; t <= yHi; t += ys) s += `<line x1="${x1}" x2="${x1 + 4}" y1="${Y(t)}" y2="${Y(t)}" stroke="${col.ink}"/><text x="${x1 + 7}" y="${Y(t) + 4}" font-size="11" fill="${col.ink}">${+t.toFixed(1)}</text>`;
+        s += `<text x="${x1}" y="${H - 2}" text-anchor="end" font-size="11" fill="${col.mute}">\xB9H \u03B4 (ppm)</text><text x="${W - 4}" y="${my0 - 4}" text-anchor="end" font-size="11" fill="${col.mute}">${kind === "cosy" ? "\xB9H" : "\xB9\xB3C"} (ppm)</text>`;
+        const sx = x0 - 6, sw = 44;
+        if (kind === "cosy") {
+          const yp = Array.from({ length: 301 }, (_, i) => yLo + (yHi - yLo) * i / 300);
+          hTrace(mol).f.forEach((f) => {
+            yp.push(f / 400);
+            yp.push(f / 400 + 3e-3);
+            yp.push(f / 400 - 3e-3);
+          });
+          yp.sort((a, b) => a - b);
+          const ty = traceAt(mol, yp), m2 = Math.max(...ty) * 1.05;
+          s += `<path d="${yp.map((p, i) => (i ? "L" : "M") + (sx - ty[i] / m2 * sw).toFixed(1) + "," + Y(p).toFixed(1)).join("")}" fill="none" stroke="${col.ink}" stroke-width="1.1"/>`;
+        } else mol.C.forEach((c) => {
+          s += `<line x1="${sx}" x2="${sx - sw * 0.8}" y1="${Y(c.delta)}" y2="${Y(c.delta)}" stroke="${col.ink}" stroke-width="1.4"/>`;
+        });
+        if (kind === "cosy") s += `<line x1="${X(Math.min(xHi, yHi))}" y1="${Y(Math.min(xHi, yHi))}" x2="${X(Math.max(xLo, yLo))}" y2="${Y(Math.max(xLo, yLo))}" stroke="${col.rule}" stroke-dasharray="2 4"/>`;
+        if (pk) s += `<line x1="${X(pk.x)}" x2="${X(pk.x)}" y1="${y0 + 12}" y2="${Y(pk.y)}" stroke="${col.blue}" stroke-dasharray="4 3"/><line x1="${sx - sw}" x2="${X(pk.x)}" y1="${Y(pk.y)}" y2="${Y(pk.y)}" stroke="${col.coral}" stroke-dasharray="4 3"/>`;
+        for (const g of opt.ghost || []) s += `<circle cx="${X(g.x)}" cy="${Y(g.y)}" r="5" fill="none" stroke="${col.ref}" stroke-width="1.5"/>`;
+        peaks.forEach((q, i) => {
+          const r = 3.5 + 5 * Math.sqrt(q.I);
+          const c = q.diag ? col.ref : q.sign < 0 ? col.coral : col.blue;
+          s += `<circle cx="${X(q.x)}" cy="${Y(q.y)}" r="${r}" fill="${c}" fill-opacity="${0.35 + 0.6 * q.I}" stroke="${i === opt.pick ? col.ink : "none"}" stroke-width="2"/>`;
+          s += `<circle cx="${X(q.x)}" cy="${Y(q.y)}" r="${Math.max(r, 12)}" fill="transparent" data-pk="${i}" style="cursor:pointer"/>`;
+        });
+        svg.innerHTML = s;
+      }, mapLesson = function(num, kind, def, { filter = () => true, ghost = () => [], read, defPick } = {}) {
+        const st = { mol: def, pick: null };
+        const peaksOf = () => TWOD[st.mol].peaks[kind === "hsqc" && !$("l16ed")?.checked ? "hsqc" : kind].map((q) => kind === "hsqc" && !$("l16ed").checked ? { ...q, sign: 1 } : q).filter(filter);
+        const draw = bindFig("f" + num, (svg) => {
+          const peaks = peaksOf();
+          if (st.pick == null || st.pick >= peaks.length) st.pick = defPick ? defPick(peaks) : null;
+          mapFig(svg, TWOD[st.mol], kind, { peaks, pick: st.pick, ghost: ghost(st.mol) });
+          document.querySelectorAll(`[data-m${num}]`).forEach((b) => b.setAttribute("aria-pressed", String(b.dataset["m" + num] === st.mol)));
+          const pk = st.pick != null ? peaks[st.pick] : null;
+          $(`l${num}read`).innerHTML = read ? read(pk, TWOD[st.mol], peaks) : pk ? pk.text : "Click a spot on the map.";
+        });
+        $("f" + num).addEventListener("click", (ev) => {
+          const t = ev.target.closest("[data-pk]");
+          st.pick = t ? +t.dataset.pk : null;
+          draw();
+        });
+        document.querySelectorAll(`[data-m${num}]`).forEach((b) => b.addEventListener("click", () => {
+          st.mol = b.dataset["m" + num];
+          st.pick = null;
+          draw();
+        }));
+        return { draw, st };
+      };
+      const sel = () => css("--sel") || "#e8eeff";
+      const drawMol = (mol, box, hl, col) => {
+        const { atoms, bonds } = mol;
+        const [bx, by, bw, bh] = box;
+        let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
+        atoms.forEach((a) => {
+          minX = Math.min(minX, a.x);
+          maxX = Math.max(maxX, a.x);
+          minY = Math.min(minY, a.y);
+          maxY = Math.max(maxY, a.y);
+        });
+        let L = 0;
+        bonds.forEach(([a, c]) => {
+          L += Math.hypot(atoms[a].x - atoms[c].x, atoms[a].y - atoms[c].y);
+        });
+        L = bonds.length ? L / bonds.length : 1;
+        const sc = Math.min(40 / L, (bw - 40) / Math.max(maxX - minX, 1e-6), (bh - 40) / Math.max(maxY - minY, 1e-6));
+        const ox = bx + bw / 2 - (minX + maxX) / 2 * sc, oy = by + bh / 2 - (minY + maxY) / 2 * sc;
+        const P = (i) => [ox + atoms[i].x * sc, oy + atoms[i].y * sc];
+        const BL = L * sc;
+        let s = "";
+        const ha = new Set(hl?.a || []), hb = new Set(hl?.b || []);
+        for (const i of hb) if (!ha.has(i)) {
+          const [x, y] = P(i);
+          s += `<circle cx="${x}" cy="${y}" r="${BL * 0.42}" fill="${sel()}" stroke="${col.coral}" stroke-width="2"/>`;
+        }
+        for (const i of ha) {
+          const [x, y] = P(i);
+          s += `<circle cx="${x}" cy="${y}" r="${BL * 0.42}" fill="${sel()}" stroke="${col.blue}" stroke-width="2"/>`;
+        }
+        const lab = (i) => atoms[i].el !== "C";
+        for (const [a, c, order] of bonds) {
+          let [x1, y1] = P(a), [x2, y2] = P(c);
+          const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy) || 1, ux = dx / len, uy = dy / len;
+          if (lab(a)) {
+            x1 += ux * 9;
+            y1 += uy * 9;
+          }
+          if (lab(c)) {
+            x2 -= ux * 9;
+            y2 -= uy * 9;
+          }
+          s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col.ink}" stroke-width="1.6" stroke-linecap="round"/>`;
+          if (order >= 2) {
+            let sx = 0, sy = 0;
+            for (const [p, q] of bonds) for (const [at, o] of [[p, q], [q, p]]) if ((at === a || at === c) && o !== a && o !== c) {
+              const [px, py] = P(o);
+              sx += px - (x1 + x2) / 2;
+              sy += py - (y1 + y2) / 2;
+            }
+            const side = Math.sign(-uy * sx + ux * sy) || 1, off = BL * 0.16, sh = BL * 0.14;
+            const nx = -uy * off * side, ny = ux * off * side;
+            s += `<line x1="${x1 + nx + ux * sh}" y1="${y1 + ny + uy * sh}" x2="${x2 + nx - ux * sh}" y2="${y2 + ny - uy * sh}" stroke="${col.ink}" stroke-width="1.6" stroke-linecap="round"/>`;
+          }
+        }
+        atoms.forEach((a, i) => {
+          if (!lab(i)) return;
+          const [x, y] = P(i);
+          s += `<text x="${x}" y="${y + 5}" text-anchor="middle" font-size="14" font-weight="600" fill="${col.ink}">${a.el}${a.h ? "H" + (a.h > 1 ? a.h : "") : ""}</text>`;
+        });
+        atoms.forEach((a, i) => {
+          const labs = [...new Set(mol.H.filter((g) => g.parents.includes(i)).map((g) => g.label))];
+          if (!labs.length) return;
+          const [x, y] = P(i);
+          let vx = 0, vy = 0;
+          for (const [p, q] of bonds) {
+            const o = p === i ? q : q === i ? p : -1;
+            if (o < 0) continue;
+            const [px, py] = P(o);
+            vx += px - x;
+            vy += py - y;
+          }
+          let len = Math.hypot(vx, vy);
+          if (len < 1e-6) {
+            vx = 0;
+            vy = -1;
+            len = 1;
+          }
+          const d = lab(i) ? BL * 0.62 : BL * 0.42;
+          s += `<text x="${x - vx / len * d}" y="${y - vy / len * d + 4}" text-anchor="middle" font-size="12" font-weight="700" fill="${col.blue}">${labs.join("")}</text>`;
+        });
+        return s;
+      };
+      const hTrace = (mol) => {
+        if (mol._tr) return mol._tr;
+        const r = simulate(mol.H.map((g) => ({ nu: g.delta * 400, n: g.n })), mol.J);
+        mol._tr = { f: r.freq, w: r.inten, wd: r.owner.map((o) => mol.H[o].ex ? 8 : 2.5) };
+        return mol._tr;
+      };
+      const traceAt = (mol, ppms) => {
+        const t = hTrace(mol), xs = ppms.map((p) => p * 400);
+        const nar = { f: [], w: [] }, br = { f: [], w: [] };
+        t.f.forEach((f, i) => {
+          const g = t.wd[i] > 2 ? br : nar;
+          g.f.push(f);
+          g.w.push(t.w[i]);
+        });
+        const a = lineshape(xs, nar.f, nar.w, 2.5), b = lineshape(xs, br.f, br.w, 8);
+        return Array.from(a, (v, i) => v + b[i]);
+      };
+      const cosyJ = (pk) => {
+        const m = /J ≈ ([\d.]+)/.exec(pk.text);
+        return m ? +m[1] : 99;
+      };
+      const firstCross = (peaks) => {
+        const i = peaks.findIndex((q) => !q.diag);
+        return i < 0 ? null : i;
+      };
+      mapLesson(14, "cosy", "etoac", { defPick: firstCross, read: (pk, mol) => {
+        if (!pk) return "Click a spot on the map.";
+        const g = (l) => mol.H.find((h) => h.label === l);
+        if (pk.diag) return `<b>Diagonal peak</b>: signal ${pk.ga} (${g(pk.ga).delta.toFixed(2)} ppm) connected to itself. It carries no new information.`;
+        return `<b>Cross peak</b>: ${pk.ga} (${g(pk.ga).delta.toFixed(2)} ppm, top) and ${pk.gb} (${g(pk.gb).delta.toFixed(2)} ppm, side) are coupled. Its mirror image sits on the other side of the diagonal.`;
+      } });
+      const l15 = mapLesson(15, "cosy", "propanol", {
+        defPick: firstCross,
+        filter: (q) => q.diag || cosyJ(q) >= +$("l15j").value,
+        read: (pk, mol, peaks) => `${pk ? pk.text : "Click a spot on the map."} \xB7 ${peaks.filter((q) => !q.diag).length / 2} coupled pair(s) shown with J \u2265 ${(+$("l15j").value).toFixed(1)} Hz.`
+      });
+      onInput(["l15j"], () => {
+        $("l15jv").textContent = (+$("l15j").value).toFixed(1) + " Hz";
+        l15.st.pick = null;
+        l15.draw();
+      });
+      $("l15jv").textContent = "1.0 Hz";
+      const l16 = mapLesson(16, "hsqc", "etoac", { defPick: () => 0, read: (pk, mol) => {
+        const bare = mol.C.filter((c) => !c.nH).map((c) => c.delta.toFixed(1));
+        return (pk ? pk.text : "Click a spot on the map.") + (bare.length ? ` \xB7 No spot for the carbon${bare.length > 1 ? "s" : ""} at ${bare.join(", ")} ppm (no H attached).` : "");
+      } });
+      onInput(["l16ed"], () => l16.draw());
+      const l17 = mapLesson(17, "hmbc", "cinnamate", {
+        defPick: (peaks) => {
+          const i = peaks.findIndex((q) => q.y > 160);
+          return i < 0 ? 0 : i;
+        },
+        ghost: (m) => $("l17hs").checked ? TWOD[m].peaks.hsqc : [],
+        read: (pk) => pk ? pk.text + ". Blue ring: the proton's own carbon; red ring: the carbon it sees." : "Click a spot on the map."
+      });
+      onInput(["l17hs"], () => l17.draw());
+      {
+        const mol = TWOD.unknown;
+        const g = (l) => mol.H.find((h) => h.label === l);
+        const STEPS = [
+          { kind: "1h", text: () => `Four signals, integrals 2 : 2 : 3 : 3. Two quartets (${g("a").delta.toFixed(2)} and ${g("b").delta.toFixed(2)} ppm) and two triplets (${g("c").delta.toFixed(2)} and ${g("d").delta.toFixed(2)}): two ethyl groups. There is no CH\u2083 singlet, so propyl acetate (CH\u2083C=O) and methyl butanoate (OCH\u2083) are already unlikely. The quartet at ${g("a").delta.toFixed(2)} ppm is far downfield: a CH\u2082 on oxygen.` },
+          { kind: "cosy", text: () => "a couples only to c, and b only to d: two separate ethyl groups, not one chain." },
+          { kind: "hsqc", text: () => {
+            const on = (l) => mol.peaks.hsqc.find((q) => q.ga === l).y.toFixed(1);
+            return `a sits on a CH\u2082 at ${on("a")} ppm (C\u2013O), b on a CH\u2082 at ${on("b")}, c and d on CH\u2083 carbons. The carbon at ${mol.C.find((c) => !c.nH).delta.toFixed(1)} ppm has no spot: no hydrogens, so it is the ester C=O.`;
+          } },
+          { kind: "hmbc", text: () => "Both quartets, a and b, show a peak to the C=O carbon. b is two bonds from it (CH\u2082\u2013C=O) and a is three bonds (CH\u2082\u2013O\u2013C=O). Both ethyl groups hang on the same ester group, one on each side." },
+          { kind: "hmbc", reveal: true, text: () => "<b>Ethyl propanoate</b>, CH\u2083CH\u2082\u2013C(=O)\u2013O\u2013CH\u2082CH\u2083. The OCH\u2082 (a) is on the oxygen side, the CH\u2082 next to C=O (b) on the carbonyl side." }
+        ];
+        let step = 0, pick = null;
+        const draw = bindFig("f18", (svg) => {
+          const S2 = STEPS[step];
+          const peaks = S2.kind === "1h" ? [] : mol.peaks[S2.kind];
+          if (pick != null && pick >= peaks.length) pick = null;
+          mapFig(svg, mol, S2.kind, { peaks, pick, hideMol: S2.reveal ? null : "C\u2085H\u2081\u2080O\u2082" });
+          document.querySelectorAll("[data-s18]").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.s18 === step)));
+          const pk = pick != null ? peaks[pick] : null;
+          $("l18read").innerHTML = `<b>Step ${step + 1}.</b> ${S2.text()}${pk ? `<br>${pk.text}` : ""}`;
+        });
+        $("f18").addEventListener("click", (ev) => {
+          const t = ev.target.closest("[data-pk]");
+          pick = t ? +t.dataset.pk : null;
+          draw();
+        });
+        document.querySelectorAll("[data-s18]").forEach((b) => b.addEventListener("click", () => {
+          step = +b.dataset.s18;
+          pick = null;
+          draw();
+        }));
+      }
+    }
+    {
+      let show = function(id, scroll) {
+        let i = secs.findIndex((s) => s.id === id);
+        if (i < 0) i = 0;
+        secs.forEach((s, k) => {
+          s.hidden = k !== i;
+        });
+        links.forEach((a, k) => {
+          if (k === i) a.setAttribute("aria-current", "page");
+          else a.removeAttribute("aria-current");
+        });
+        $("tocCur").textContent = "\xB7 " + label(i);
+        const pv = $("prev"), nx = $("next");
+        pv.hidden = i === 0;
+        nx.hidden = i === secs.length - 1;
+        if (i > 0) {
+          pv.href = "#" + secs[i - 1].id;
+          pv.textContent = "\u2190 " + label(i - 1);
+        }
+        if (i < secs.length - 1) {
+          nx.href = "#" + secs[i + 1].id;
+          nx.textContent = label(i + 1) + " \u2192";
+        }
+        try {
+          localStorage.setItem("nmrx-lesson", secs[i].id);
+        } catch {
+        }
+        toc.classList.remove("open");
+        btn.setAttribute("aria-expanded", "false");
+        if (scroll) window.scrollTo(0, 0);
+        secs[i].querySelectorAll(".fig svg").forEach((s) => s._draw && s._draw());
+      };
+      const links = [...document.querySelectorAll("#tocList a")];
+      const secs = links.map((a) => document.getElementById(a.getAttribute("href").slice(1)));
+      const partName = (a) => a.closest(".part").querySelector(".pt").textContent;
+      secs.forEach((s, i) => {
+        const k = document.createElement("div");
+        k.className = "kicker";
+        k.textContent = partName(links[i]);
+        s.querySelector(".txt").prepend(k);
+      });
+      const toc = $("toc"), btn = $("tocBtn");
+      const label = (i) => links[i].textContent.replace(/^(\d+)/, "$1 \xB7 ");
+      btn.addEventListener("click", () => {
+        const o = toc.classList.toggle("open");
+        btn.setAttribute("aria-expanded", String(o));
+      });
+      window.addEventListener("hashchange", () => show(location.hash.slice(1), true));
+      let start = location.hash.slice(1);
+      if (!secs.some((s) => s.id === start)) {
+        try {
+          start = localStorage.getItem("nmrx-lesson") || "";
+        } catch {
+          start = "";
+        }
+      }
+      show(start, false);
     }
     matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => document.querySelectorAll(".fig svg").forEach((s) => s._draw && s._draw()));
     new MutationObserver(() => document.querySelectorAll(".fig svg").forEach((s) => s._draw && s._draw())).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
