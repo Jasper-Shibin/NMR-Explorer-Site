@@ -1,4 +1,4 @@
-(function(){var B='mxr29gx2';try{if(location.protocol==='file:')return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||!j.v||j.v===B)return;var k='nmrx_reload_'+j.v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.href);}).catch(function(){});}catch(e){}})();window.OCL_RESOURCES_URL=window.OCL_RESOURCES_URL||'vendor/openchemlib/resources.json';window.__NMRX_HOSE=window.__NMRX_HOSE||{};(function(){var f=window.fetch;window.fetch=function(u){var s=String(u);if(/resources\.json$/.test(s)&&typeof window.__NMRX_RES==='string'){var t=window.__NMRX_RES;return Promise.resolve({ok:true,status:200,text:function(){return Promise.resolve(t);},json:function(){return Promise.resolve(JSON.parse(t));}});}var m=/data\/hose_(\w+)\.json$/.exec(s);if(m&&window.__NMRX_HOSE[m[1]]){var d=window.__NMRX_HOSE[m[1]];return Promise.resolve({ok:true,json:function(){return Promise.resolve(d);}});}return f?f.apply(this,arguments):Promise.reject(new Error('offline'));};})();
+(function(){var B='mxt6362y';try{if(location.protocol==='file:')return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||!j.v||j.v===B)return;var k='nmrx_reload_'+j.v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.href);}).catch(function(){});}catch(e){}})();window.OCL_RESOURCES_URL=window.OCL_RESOURCES_URL||'vendor/openchemlib/resources.json';window.__NMRX_HOSE=window.__NMRX_HOSE||{};(function(){var f=window.fetch;window.fetch=function(u){var s=String(u);if(/resources\.json$/.test(s)&&typeof window.__NMRX_RES==='string'){var t=window.__NMRX_RES;return Promise.resolve({ok:true,status:200,text:function(){return Promise.resolve(t);},json:function(){return Promise.resolve(JSON.parse(t));}});}var m=/data\/hose_(\w+)\.json$/.exec(s);if(m&&window.__NMRX_HOSE[m[1]]){var d=window.__NMRX_HOSE[m[1]];return Promise.resolve({ok:true,json:function(){return Promise.resolve(d);}});}return f?f.apply(this,arguments):Promise.reject(new Error('offline'));};})();
 (() => {
   var __defProp = Object.defineProperty;
   var __typeError = (msg) => {
@@ -22491,6 +22491,44 @@ Actelion Java MolfileCreator 2.0
     if (sp2) return 5.5;
     return 1.3;
   };
+  var XH_TYPICAL = {
+    alcohol: 2,
+    phenol: 5.5,
+    acid: 11,
+    amine: 1.5,
+    aniline: 3.6,
+    amide: 6,
+    pyrrole: 8,
+    thiol: 1.4,
+    thiophenol: 3.4
+  };
+  function xhKind(mol, a) {
+    const el = mol.getAtomicNo(a);
+    const nbrs = [];
+    for (let i = 0; i < mol.getConnAtoms(a); i++) nbrs.push(mol.getConnAtom(a, i));
+    const heavy = nbrs.filter((b) => mol.getAtomicNo(b) > 1);
+    const hasCarbonylO = (c) => {
+      for (let i = 0; i < mol.getConnAtoms(c); i++) {
+        const o = mol.getConnAtom(c, i);
+        if (o !== a && mol.getAtomicNo(o) === 8 && mol.getBondOrder(mol.getConnBond(c, i)) === 2) return true;
+      }
+      return false;
+    };
+    const arom = (b) => mol.isAromaticAtom(b);
+    const pi = (b) => mol.getAtomPi(b) > 0;
+    if (el === 8) {
+      if (heavy.some(hasCarbonylO)) return "acid";
+      if (heavy.some((b) => arom(b) || pi(b))) return "phenol";
+      return "alcohol";
+    }
+    if (el === 7) {
+      if (arom(a)) return "pyrrole";
+      if (heavy.some(hasCarbonylO)) return "amide";
+      if (heavy.some(arom)) return "aniline";
+      return "amine";
+    }
+    return heavy.some(arom) ? "thiophenol" : "thiol";
+  }
   function parseSmiles(OCL, smiles) {
     const m = OCL.Molecule.fromSmiles(smiles.trim());
     if (!m.getAllAtoms()) throw new Error("empty molecule");
@@ -22519,7 +22557,10 @@ Actelion Java MolfileCreator 2.0
     for (let a = 0; a < nHeavy; a++) {
       if (!m.getAllHydrogens(a)) continue;
       let hit = null;
-      for (let s = Math.min(4, codes[a].length); s >= 1; s--) {
+      if ([7, 8, 16].includes(m.getAtomicNo(a))) {
+        hit = { delta: XH_TYPICAL[xhKind(mH, a)], sd: 1, n: 0, spheres: 0, typical: true };
+      }
+      for (let s = Math.min(4, codes[a].length); s >= 1 && !hit; s--) {
         const v = table[hoseKey(codes[a], s)];
         if (v) {
           hit = { delta: v[0], sd: v[1], n: v[2], spheres: s };
@@ -22613,6 +22654,7 @@ Actelion Java MolfileCreator 2.0
         sd: s.sd,
         count: s.n,
         spheres: s.spheres,
+        typical: !!s.typical,
         exchangeable: s.exchangeable,
         diaId: ids[H[members[0]]]
       });
@@ -24360,7 +24402,7 @@ Actelion Java MolfileCreator 2.0
       const g = p.groups[s.groups[0]];
       const mu = multiplicity(p.groups, p.J, s.groups[0], F0());
       const js = mu.parts.map((q) => `${q.J.toFixed(1)}${q.n > 1 ? ` (${q.n}H)` : ""}`).join(", ") || "\u2013";
-      const src = g.spheres ? `${g.spheres - 1}-bond environment matched \xB7 ${g.count} value${g.count === 1 ? "" : "s"} \xB7 \xB1${g.sd.toFixed(2)}` : "no match: generic value";
+      const src = g.typical ? "typical value: OH, NH and SH shifts change with solvent, concentration and temperature" : g.spheres ? `${g.spheres - 1}-bond environment matched \xB7 ${g.count} value${g.count === 1 ? "" : "s"} \xB7 \xB1${g.sd.toFixed(2)}` : "no match: generic value";
       return `<tr data-site="${esc(s.label)}"${s.label === state.sel ? ' class="selrow"' : ""}><td><b>${esc(s.label)}${s.ex ? "*" : ""}</b></td><td class="n"><input type="number" step="0.01" data-delta="${esc(s.label)}" value="${g.delta.toFixed(2)}" aria-label="shift of ${esc(s.label)}"></td><td class="n">${s.nH}</td><td>${esc(mu.short.replace(" (2nd order)", ""))} \xB7 ${esc(multName(mu.short))}${g.exchangeable ? " (exchangeable)" : ""}</td><td class="n">${esc(js)}</td><td class="src">${esc(src)}</td></tr>`;
     }).join("");
   }
@@ -24967,6 +25009,7 @@ Actelion Java MolfileCreator 2.0
         if (g.label === lab) {
           g.delta = v;
           g.spheres = 0;
+          g.typical = false;
           g.count = 0;
           g.sd = 0;
         }
