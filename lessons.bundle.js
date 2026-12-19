@@ -1,4 +1,4 @@
-(function(){var B='mxt6362y';try{if(location.protocol==='file:')return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||!j.v||j.v===B)return;var k='nmrx_reload_'+j.v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.href);}).catch(function(){});}catch(e){}})();window.OCL_RESOURCES_URL=window.OCL_RESOURCES_URL||'vendor/openchemlib/resources.json';window.__NMRX_HOSE=window.__NMRX_HOSE||{};(function(){var f=window.fetch;window.fetch=function(u){var s=String(u);if(/resources\.json$/.test(s)&&typeof window.__NMRX_RES==='string'){var t=window.__NMRX_RES;return Promise.resolve({ok:true,status:200,text:function(){return Promise.resolve(t);},json:function(){return Promise.resolve(JSON.parse(t));}});}var m=/data\/hose_(\w+)\.json$/.exec(s);if(m&&window.__NMRX_HOSE[m[1]]){var d=window.__NMRX_HOSE[m[1]];return Promise.resolve({ok:true,json:function(){return Promise.resolve(d);}});}return f?f.apply(this,arguments):Promise.reject(new Error('offline'));};})();
+(function(){var B='mxtx807a';try{if(location.protocol==='file:')return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||!j.v||j.v===B)return;var k='nmrx_reload_'+j.v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.href);}).catch(function(){});}catch(e){}})();window.OCL_RESOURCES_URL=window.OCL_RESOURCES_URL||'vendor/openchemlib/resources.json';window.__NMRX_HOSE=window.__NMRX_HOSE||{};(function(){var f=window.fetch;window.fetch=function(u){var s=String(u);if(/resources\.json$/.test(s)&&typeof window.__NMRX_RES==='string'){var t=window.__NMRX_RES;return Promise.resolve({ok:true,status:200,text:function(){return Promise.resolve(t);},json:function(){return Promise.resolve(JSON.parse(t));}});}var m=/data\/hose_(\w+)\.json$/.exec(s);if(m&&window.__NMRX_HOSE[m[1]]){var d=window.__NMRX_HOSE[m[1]];return Promise.resolve({ok:true,json:function(){return Promise.resolve(d);}});}return f?f.apply(this,arguments):Promise.reject(new Error('offline'));};})();
 (() => {
   // js/spin.js
   function binom(n, k) {
@@ -1556,7 +1556,8 @@
         });
         pp.sort((a, b) => b - a);
         const tr = traceAt(mol, pp), tm = Math.max(...tr) * 1.05;
-        const TY = (v) => y0 + topH - v / tm * (topH - 10);
+        const lblH = kind === "1h" ? 46 : 10;
+        const TY = (v) => y0 + topH - v / tm * (topH - lblH);
         s += `<path d="${pp.map((p, i) => (i ? "L" : "M") + X(p).toFixed(1) + "," + TY(tr[i]).toFixed(1)).join("")}" fill="none" stroke="${col.ink}" stroke-width="1.2"/>`;
         const labs = /* @__PURE__ */ new Map();
         mol.H.forEach((g) => {
@@ -1566,14 +1567,23 @@
           s += `<line x1="${x0}" x2="${x1}" y1="${TY(0)}" y2="${TY(0)}" stroke="${col.ink}"/>`;
           for (let t = Math.ceil(xLo); t <= xHi; t++) s += `<text x="${X(t)}" y="${TY(0) + 16}" text-anchor="middle" font-size="12" fill="${col.ink}">${t}</text>`;
           s += `<text x="${x1}" y="${H - 4}" text-anchor="end" font-size="12" fill="${col.mute}">\xB9H \u03B4 (ppm)</text>`;
-          let lastX = -1e9, alt = 0;
-          for (const g of [...labs.values()].sort((p, q) => q.delta - p.delta)) {
-            const gx = X(g.delta);
-            alt = gx - lastX < 70 ? 1 - alt : 0;
-            lastX = gx;
-            const yy = y0 + alt * 30;
-            s += `<text x="${gx}" y="${yy + 14}" text-anchor="middle" font-size="12" font-weight="700" fill="${col.blue}">${g.label}</text><text x="${gx}" y="${yy + 28}" text-anchor="middle" font-size="11" fill="${col.mute}">${g.mult.replace(" (2nd order)", "")}, ${mol.H.filter((h) => h.label === g.label).reduce((a, h) => a + h.n, 0)}H</text>`;
+          const gs = [...labs.values()].sort((p, q) => q.delta - p.delta), gx = gs.map((g) => X(g.delta)), lx = [...gx], GAP = 46;
+          for (let it = 0; it < 6; it++) {
+            for (let i = 1; i < lx.length; i++) lx[i] = Math.max(lx[i], lx[i - 1] + GAP);
+            for (let i = 0; i < lx.length; ) {
+              let j = i;
+              while (j + 1 < lx.length && lx[j + 1] - lx[j] <= GAP + 0.01) j++;
+              const sh2 = (gx.slice(i, j + 1).reduce((a, v) => a + v, 0) - lx.slice(i, j + 1).reduce((a, v) => a + v, 0)) / (j - i + 1);
+              for (let k = i; k <= j; k++) lx[k] += sh2;
+              i = j + 1;
+            }
           }
+          const lo = x0 + 16 - Math.min(...lx), hi = x1 - 16 - Math.max(...lx), sh = lo > 0 ? lo : hi < 0 ? hi : 0;
+          gs.forEach((g, i) => {
+            const x = lx[i] + sh;
+            if (Math.abs(x - gx[i]) > 1) s += `<line x1="${x.toFixed(1)}" y1="${y0 + 33}" x2="${gx[i].toFixed(1)}" y2="${y0 + lblH - 2}" stroke="${col.mute}" stroke-width="0.8"/>`;
+            s += `<text x="${x.toFixed(1)}" y="${y0 + 14}" text-anchor="middle" font-size="12" font-weight="700" fill="${col.blue}">${g.label}</text><text x="${x.toFixed(1)}" y="${y0 + 28}" text-anchor="middle" font-size="11" fill="${col.mute}">${g.mult.replace(" (2nd order)", "")}, ${mol.H.filter((h) => h.label === g.label).reduce((a, h) => a + h.n, 0)}H</text>`;
+          });
           svg.innerHTML = s;
           return;
         }
