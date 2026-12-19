@@ -1,6 +1,6 @@
 # NMR-Explorer (test site)
 
-Interactive NMR teaching tool: 18 lessons in five parts (including 2D NMR) with live plots and a SMILES/drawing → spectrum explorer. Runs fully in the browser.
+Interactive NMR teaching tool: 18 lessons in five parts which also includes 2D NMR with live plots and a SMILES/drawing → spectrum explorer. Runs fully in the browser.
 
 - Explorer: `index.html` · Lessons: `lessons.html`
 
