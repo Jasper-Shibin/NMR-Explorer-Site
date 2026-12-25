@@ -1,4 +1,4 @@
-(function(){var B='my2fqgjj';try{if(location.protocol==='file:')return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||!j.v||j.v===B)return;var k='nmrx_reload_'+j.v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.href);}).catch(function(){});}catch(e){}})();window.OCL_RESOURCES_URL=window.OCL_RESOURCES_URL||'vendor/openchemlib/resources.json';window.__NMRX_HOSE=window.__NMRX_HOSE||{};(function(){var f=window.fetch;window.fetch=function(u){var s=String(u);if(/resources\.json$/.test(s)&&typeof window.__NMRX_RES==='string'){var t=window.__NMRX_RES;return Promise.resolve({ok:true,status:200,text:function(){return Promise.resolve(t);},json:function(){return Promise.resolve(JSON.parse(t));}});}var m=/data\/hose_(\w+)\.json$/.exec(s);if(m&&window.__NMRX_HOSE[m[1]]){var d=window.__NMRX_HOSE[m[1]];return Promise.resolve({ok:true,json:function(){return Promise.resolve(d);}});}return f?f.apply(this,arguments):Promise.reject(new Error('offline'));};})();
+(function(){var B='my2iuof6';try{if(location.protocol==='file:')return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||!j.v||j.v===B)return;var k='nmrx_reload_'+j.v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.href);}).catch(function(){});}catch(e){}})();window.OCL_RESOURCES_URL=window.OCL_RESOURCES_URL||'vendor/openchemlib/resources.json';window.__NMRX_HOSE=window.__NMRX_HOSE||{};(function(){var f=window.fetch;window.fetch=function(u){var s=String(u);if(/resources\.json$/.test(s)&&typeof window.__NMRX_RES==='string'){var t=window.__NMRX_RES;return Promise.resolve({ok:true,status:200,text:function(){return Promise.resolve(t);},json:function(){return Promise.resolve(JSON.parse(t));}});}var m=/data\/hose_(\w+)\.json$/.exec(s);if(m&&window.__NMRX_HOSE[m[1]]){var d=window.__NMRX_HOSE[m[1]];return Promise.resolve({ok:true,json:function(){return Promise.resolve(d);}});}return f?f.apply(this,arguments):Promise.reject(new Error('offline'));};})();
 (() => {
   var __defProp = Object.defineProperty;
   var __typeError = (msg) => {
@@ -22476,11 +22476,28 @@ Actelion Java MolfileCreator 2.0
     vicinal_sp2_sp2_single: 10.5,
     ortho: 7.5,
     ortho_heteroaromatic: 5.5,
-    meta: 1.5,
+    meta: 2,
     alkene_cis: 10,
     alkene_trans: 15.5,
     allylic: -1.5
   };
+  var J_RANGES = {
+    geminal_sp3: [-13, -10],
+    geminal_sp2: [0, 3],
+    vicinal_sp3: [5, 8],
+    vicinal_aldehyde: [1, 3],
+    ortho: [7, 9],
+    meta: [2, 3],
+    alkene_cis: [6, 12],
+    alkene_trans: [12, 18],
+    allylic: [-3, 3]
+  };
+  var TYPE_RULE = { cis: "alkene_cis", trans: "alkene_trans", ortho: "ortho", meta: "meta", allylic: "allylic", "vicinal (CHO)": "vicinal_aldehyde" };
+  function jRange(type, J) {
+    const rule = type === "geminal" ? J < 0 ? "geminal_sp3" : "geminal_sp2" : type === "vicinal" ? "vicinal_sp3" : TYPE_RULE[type];
+    if (!rule || !J_RANGES[rule] || J_RULES[rule] !== J) return null;
+    return J_RANGES[rule];
+  }
   var J_FIVE_RING = {
     furan: { J23: 1.8, J34: 3.4, J24: 0.9, J25: 1.5 },
     pyrrole: { J23: 2.6, J34: 3.5, J24: 1.3, J25: 2.1 },
@@ -23656,6 +23673,7 @@ Actelion Java MolfileCreator 2.0
   var TMS = { name: "TMS", delta: 0, n: 12 };
 
   // nmr/js/app.js
+  var fmtRange = ([a, b]) => (a < 0 ? `${a} to ${b}` : `${a}\u2013${b}`).replace(/-/g, "\u2212");
   var $ = (id) => document.getElementById(id);
   var NS = "http://www.w3.org/2000/svg";
   var esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -24445,7 +24463,10 @@ Actelion Java MolfileCreator 2.0
       if (seen.has(key)) return false;
       seen.add(key);
       return true;
-    }).map((k) => `<label>J(${esc(site.label)},${esc(p.groups[k].label)}) ${esc(p.Jtype[gi][k] || "")} <input type="number" step="0.1" data-j="${k}" value="${p.J[gi][k]}"> Hz</label>`).join("") || '<span class="sub">no couplings</span>';
+    }).map((k) => {
+      const rg = jRange(p.Jtype[gi][k], p.J[gi][k]);
+      return `<label>J(${esc(site.label)},${esc(p.groups[k].label)}) ${esc(p.Jtype[gi][k] || "")} <input type="number" step="0.1" data-j="${k}" value="${p.J[gi][k]}"> Hz${rg ? ` <span class="sub">(usually ${fmtRange(rg)} Hz)</span>` : ""}</label>`;
+    }).join("") || '<span class="sub">no couplings</span>';
   }
   function drawTable() {
     const p = state.pred;

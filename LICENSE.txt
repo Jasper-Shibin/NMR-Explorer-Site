@@ -20,7 +20,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-Note: data/hose_1H.json (when added) is derived from nmrshiftdb2 and is NOT
-covered by this licence; it is released under the nmrshiftdb2 data licence,
-a copy of which is kept beside it. vendor/openchemlib/ keeps its own
+Note: the shift tables data/hose_*.json are derived from nmrshiftdb2 and are NOT
+covered by this licence; they are released under the nmrshiftdb2 data licence
+(see data/NMRSHIFTDB2_DATA_LICENCE.md). vendor/openchemlib/ keeps its own
 BSD-3-Clause licence.

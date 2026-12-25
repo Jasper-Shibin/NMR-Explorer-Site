@@ -143,7 +143,7 @@ svg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
     <p>A proton feels the tiny magnets of protons on neighbouring atoms (usually 3 bonds away). Each neighbour is either "up" or "down", and each arrangement shifts the line a little. One neighbour gives two lines (a <b>doublet</b>), two neighbours give three (a <b>triplet</b>), and so on.</p>
     <p>The line spacing is the <b>coupling constant J</b>, in Hz. The intensities count how many up/down arrangements give the same total, which is Pascal's triangle.</p>
     <div class="eq">lines = n + 1 &nbsp;&nbsp; spacing = J (Hz)</div>
-    <p class="eqnote">n: number of equivalent neighbouring protons. Typical vicinal J ≈ 7 Hz.</p>
+    <p class="eqnote">n: number of equivalent neighbouring protons. Vicinal J in a freely rotating chain is usually 5–8 Hz.</p>
     <div class="try"><b>Try this:</b> set 3 neighbours (a CH₃ next door): the 1 : 3 : 3 : 1 quartet of an ethyl CH₂. Count the arrangements above each line and compare with the triangle row.</div>
   </div>
   <div>
@@ -300,8 +300,8 @@ svg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
     <div class="eq">³J ≈ 7 − cos φ + 5 cos 2φ</div>
     <p class="eqnote">J in Hz. Published versions of this curve differ by a few Hz, and electronegative groups lower the values, so use it to tell a large J from a small one.</p>
     <p>A chain that rotates freely shows the average over its three staggered shapes: (4 + 4 + 13) / 3 = 7 Hz, the usual J of an ethyl group. In a ring or an alkene the angle is fixed, so J tells you the geometry:</p>
-    <p>Cyclohexane chairs: <b>axial–axial</b> 10–12 Hz · axial–equatorial and equatorial–equatorial 3–4 Hz.<br>Alkenes: <b>trans</b> (φ = 180°) 14–17 Hz · <b>cis</b> (φ = 0°) 8–12 Hz · geminal (=CH₂) 0–2 Hz.<br>Benzene rings: <b>ortho</b> about 7.5 Hz · <b>meta</b> about 1.5 Hz · <b>para</b> about 0.7 Hz.</p>
-    <div class="try"><b>Try this:</b> turn the back carbon and watch the point move along the curve while the doublet opens and closes. Then press "free rotation" and compare with lesson 4. In the <a href="index.html">explorer</a>, look at ethyl cinnamate's alkene doublets (J ≈ 15.5 Hz, trans).</div>
+    <p>Cyclohexane chairs: <b>axial–axial</b> 9–12 Hz · axial–equatorial and equatorial–equatorial 3–4 Hz.<br>Alkenes: <b>trans</b> (φ = 180°) 12–18 Hz · <b>cis</b> (φ = 0°) 6–12 Hz · geminal (=CH₂) 0–3 Hz.<br>Benzene rings: <b>ortho</b> 7–9 Hz · <b>meta</b> 2–3 Hz · <b>para</b> under 1 Hz.</p>
+    <div class="try"><b>Try this:</b> turn the back carbon and watch the point move along the curve while the doublet opens and closes. Then press "free rotation" and compare with lesson 4. In the <a href="index.html">explorer</a>, look at ethyl cinnamate's alkene doublets: the simulation uses J = 15.5 Hz, inside the trans range.</div>
   </div>
   <div>
     <div class="fig"><svg id="f13" style="height:470px" role="img" aria-label="Newman projection, Karplus curve and the resulting doublet"></svg></div>
@@ -330,7 +330,7 @@ svg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
   <div class="txt">
     <h2><span class="num">15</span>COSY: which protons are coupled</h2>
     <p><b>COSY</b> (COrrelation SpectroscopY) shows which protons are coupled to each other, usually through 2 or 3 bonds (H–C–H and H–C–C–H). It is the quickest way to walk along a chain: start at one signal, find its cross peak, move to the partner, and repeat.</p>
-    <p>A cross peak is stronger when the coupling is larger. Couplings below about 1–2 Hz (meta, long-range, allylic) often give weak or no cross peaks, so a missing cross peak does not prove two protons are far apart.</p>
+    <p>A cross peak is stronger when the coupling is larger. Couplings below about 1–2 Hz (long-range and allylic ones, and some meta couplings) often give weak or no cross peaks, so a missing cross peak does not prove two protons are far apart.</p>
     <p>OH and amine NH protons usually exchange too fast to couple, so they rarely show COSY cross peaks. The NH of an amide exchanges slowly and usually does couple to the CH next to it.</p>
     <div class="try"><b>Try this:</b> in 1-propanol, walk from the CH₃ to the CH₂O. Then open ethyl cinnamate and raise the "smallest J seen" slider: the 7 Hz ethyl pair goes before the 7.5 Hz ring pairs, and the 15.5 Hz alkene pair stays to the end.</div>
   </div>
@@ -396,6 +396,6 @@ svg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
 <footer>
   NMR-Explorer lessons · simulations run in your browser (first-order patterns, exact spin-Hamiltonian for lesson 10, exchange line shapes for lesson 8). Isotope data: IUPAC 2001 (Harris et al.). Solvent and impurity shifts: Fulmer et al., <i>Organometallics</i> 2010, 29, 2176 (to be re-checked before release). 2D lessons (14–18): spectra predicted by the explorer's method for fixed example molecules (contains information from nmrshiftdb2, www.nmrshiftdb.org; S. Kuhn, N. E. Schlörer, <i>Magn. Reson. Chem.</i> 2015, 53, 582); cross-peak intensities are qualitative. Inspired by and extending E. D. Doidge, <i>J. Chem. Educ.</i> 2025, 102, 4519. Code: MIT.
 </footer>
-<script defer src="lessons.bundle.js?v=my2fqgjj"></script>
+<script defer src="lessons.bundle.js?v=my2iuof6"></script>
 </body>
 </html>
