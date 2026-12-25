@@ -1,4 +1,4 @@
-(function(){var B='mxtx807a';try{if(location.protocol==='file:')return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||!j.v||j.v===B)return;var k='nmrx_reload_'+j.v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.href);}).catch(function(){});}catch(e){}})();window.OCL_RESOURCES_URL=window.OCL_RESOURCES_URL||'vendor/openchemlib/resources.json';window.__NMRX_HOSE=window.__NMRX_HOSE||{};(function(){var f=window.fetch;window.fetch=function(u){var s=String(u);if(/resources\.json$/.test(s)&&typeof window.__NMRX_RES==='string'){var t=window.__NMRX_RES;return Promise.resolve({ok:true,status:200,text:function(){return Promise.resolve(t);},json:function(){return Promise.resolve(JSON.parse(t));}});}var m=/data\/hose_(\w+)\.json$/.exec(s);if(m&&window.__NMRX_HOSE[m[1]]){var d=window.__NMRX_HOSE[m[1]];return Promise.resolve({ok:true,json:function(){return Promise.resolve(d);}});}return f?f.apply(this,arguments):Promise.reject(new Error('offline'));};})();
+(function(){var B='my2f6n57';try{if(location.protocol==='file:')return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||!j.v||j.v===B)return;var k='nmrx_reload_'+j.v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.href);}).catch(function(){});}catch(e){}})();window.OCL_RESOURCES_URL=window.OCL_RESOURCES_URL||'vendor/openchemlib/resources.json';window.__NMRX_HOSE=window.__NMRX_HOSE||{};(function(){var f=window.fetch;window.fetch=function(u){var s=String(u);if(/resources\.json$/.test(s)&&typeof window.__NMRX_RES==='string'){var t=window.__NMRX_RES;return Promise.resolve({ok:true,status:200,text:function(){return Promise.resolve(t);},json:function(){return Promise.resolve(JSON.parse(t));}});}var m=/data\/hose_(\w+)\.json$/.exec(s);if(m&&window.__NMRX_HOSE[m[1]]){var d=window.__NMRX_HOSE[m[1]];return Promise.resolve({ok:true,json:function(){return Promise.resolve(d);}});}return f?f.apply(this,arguments):Promise.reject(new Error('offline'));};})();
 (() => {
   var __defProp = Object.defineProperty;
   var __typeError = (msg) => {
@@ -12,7 +12,7 @@
   var __privateSet = (obj, member, value, setter) => (__accessCheck(obj, member, "write to private field"), setter ? setter.call(obj, value) : member.set(obj, value), value);
   var __privateMethod = (obj, member, method) => (__accessCheck(obj, member, "access private method"), method);
 
-  // vendor/openchemlib/openchemlib.js
+  // nmr/vendor/openchemlib/openchemlib.js
   var import_meta = {};
   var _l = class {
     copyMolecule(Y) {
@@ -22450,7 +22450,7 @@ Actelion Java MolfileCreator 2.0
   var JUt = K0.Util;
   var YUt = K0.version;
 
-  // js/hose.js
+  // nmr/js/hose.js
   function cyrb53(str, seed = 0) {
     let h1 = 3735928559 ^ seed, h2 = 1103547991 ^ seed;
     for (let i = 0; i < str.length; i++) {
@@ -22466,7 +22466,7 @@ Actelion Java MolfileCreator 2.0
     return s + ":" + cyrb53(codes.slice(0, s).join("|")).toString(36);
   }
 
-  // js/predict.js
+  // nmr/js/predict.js
   var J_RULES = {
     geminal_sp3: -12.5,
     geminal_sp2: 1.5,
@@ -22782,7 +22782,7 @@ Actelion Java MolfileCreator 2.0
     };
   }
 
-  // js/spin.js
+  // nmr/js/spin.js
   function binom(n, k) {
     if (k < 0 || k > n) return 0;
     let r = 1;
@@ -23091,7 +23091,7 @@ Actelion Java MolfileCreator 2.0
     return y;
   }
 
-  // js/twod.js
+  // nmr/js/twod.js
   var KINDS = {
     cosy: { name: "COSY", y: "1H", what: "protons that are coupled through 2\u20133 bonds (from the predicted J values)" },
     hsqc: { name: "HSQC (edited)", y: "13C", what: "each proton and the carbon it is bonded to (CH and CH\u2083 positive, CH\u2082 negative)" },
@@ -23170,7 +23170,7 @@ Actelion Java MolfileCreator 2.0
     return peaks;
   }
 
-  // js/impspin.js
+  // nmr/js/impspin.js
   function impuritySpinLines(simulate2, imp, sys, idx, solvent, hzPerPpm) {
     if (!sys || !idx.length) return null;
     const keep = sys.groups.map((_, k) => k).filter((k) => idx.includes(sys.groups[k].row));
@@ -23181,7 +23181,7 @@ Actelion Java MolfileCreator 2.0
     return { freq: r.freq, inten: r.inten, owner: r.owner.map((o) => idx.indexOf(sys.groups[keep[o]].row)) };
   }
 
-  // data/impurity_spins.js
+  // nmr/data/impurity_spins.js
   var IMP_SPINS = {
     allylOAc: { "smiles": "CC(=O)OCC=C", "groups": [{ "row": 4, "n": 3 }, { "row": 3, "n": 2 }, { "row": 0, "n": 1 }, { "row": 2, "n": 1 }, { "row": 1, "n": 1 }], "J": [[0, 0, 0, 0, 0], [0, 0, 7, -1.5, -1.5], [0, 7, 0, 10.5, 16], [0, -1.5, 10.5, 0, 1.5], [0, -1.5, 16, 1.5, 0]] },
     benzaldehyde: { "smiles": "O=Cc1ccccc1", "groups": [{ "row": 0, "n": 1 }, { "row": 1, "n": 1 }, { "row": 2, "n": 1 }, { "row": 3, "n": 1 }, { "row": 2, "n": 1 }, { "row": 1, "n": 1 }], "J": [[0, 0, 0, 0, 0, 0], [0, 0, 7.8, 1.6, 0, 1.6], [0, 7.8, 0, 7.8, 1.6, 0], [0, 1.6, 7.8, 0, 7.8, 1.6], [0, 0, 1.6, 7.8, 0, 7.8], [0, 1.6, 0, 1.6, 7.8, 0]] },
@@ -23206,7 +23206,7 @@ Actelion Java MolfileCreator 2.0
     et3n: { "smiles": "CCN(CC)CC", "groups": [{ "row": 0, "n": 3 }, { "row": 1, "n": 2 }, { "row": 1, "n": 2 }, { "row": 0, "n": 3 }, { "row": 1, "n": 2 }, { "row": 0, "n": 3 }], "J": [[0, 7, 0, 0, 0, 0], [7, 0, 0, 0, 0, 0], [0, 0, 0, 7, 0, 0], [0, 0, 7, 0, 0, 0], [0, 0, 0, 0, 0, 7], [0, 0, 0, 0, 7, 0]] }
   };
 
-  // data/solvents.js
+  // nmr/data/solvents.js
   var SOLVENTS = {
     "CDCl3": { label: "CDCl\u2083", residual: [{ name: "CHCl\u2083", delta: 7.26, nD: 0, JHD: 0 }], water: 1.56, c13: [{ delta: 77.16, nD: 1, JCD: 32 }] },
     "DMSO-d6": { label: "DMSO-d\u2086", residual: [{ name: "DMSO-d\u2085", delta: 2.5, nD: 2, JHD: 1.9 }], water: 3.33, c13: [{ delta: 39.52, nD: 3, JCD: 21 }] },
@@ -23630,7 +23630,7 @@ Actelion Java MolfileCreator 2.0
   ];
   var TMS = { name: "TMS", delta: 0, n: 12 };
 
-  // js/app.js
+  // nmr/js/app.js
   var $ = (id) => document.getElementById(id);
   var NS = "http://www.w3.org/2000/svg";
   var esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -23682,6 +23682,23 @@ Actelion Java MolfileCreator 2.0
   var REF = { "1H": "TMS", "13C": "TMS", "19F": "CFCl\u2083", "31P": "H\u2083PO\u2084" };
   var PROTIC = /* @__PURE__ */ new Set(["CD3OD", "D2O", "TFE-d3"]);
   var exGone = () => state.nuc === "1H" && PROTIC.has(state.solvent);
+  var tableLoads = {};
+  function loadTable(nuc) {
+    if (state.tables[nuc]) return Promise.resolve(state.tables[nuc]);
+    if (!tableLoads[nuc]) {
+      tableLoads[nuc] = fetch(`data/hose_${nuc}.json`).then((r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.json();
+      }).then((j) => {
+        if (!j || !j.table) throw new Error("no table");
+        state.tables[nuc] = j.table;
+        return j.table;
+      }).catch(() => null).finally(() => {
+        delete tableLoads[nuc];
+      });
+    }
+    return tableLoads[nuc];
+  }
   var predFor = (smi) => state.nuc === "1H" ? predict(BUt, state.table, smi) : predictX(BUt, state.tables[state.nuc] || {}, smi, state.nuc);
   var css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim() || "#000";
   var C = () => ({ ink: css("--ink"), mute: css("--mute"), rule: css("--rule"), blue: css("--blue"), ref: css("--ref"), bg: css("--bg"), sel: css("--sel"), panel: css("--panel") });
@@ -24505,17 +24522,18 @@ Actelion Java MolfileCreator 2.0
     }
     const need = KINDS[kind].y === "13C";
     if (need && !c.pC) {
-      if (!state.tables["13C"]) {
+      if (!state.tables["13C"] && !c.failC) {
         if (!c.loadingC) {
           c.loadingC = true;
-          fetch("data/hose_13C.json").then((r) => r.json()).then((j) => {
-            state.tables["13C"] = j.table;
-          }).catch(() => {
-            state.tables["13C"] = {};
-          }).finally(() => draw2D());
+          loadTable("13C").then((t) => {
+            c.loadingC = false;
+            if (!t) c.failC = true;
+            draw2D();
+          });
         }
         return { wait: "Loading the \xB9\xB3C shift table\u2026" };
       }
+      if (!state.tables["13C"]) return { ...c, pC: predictX(BUt, {}, smi, "13C") };
       c.pC = predictX(BUt, state.tables["13C"], smi, "13C");
     }
     return c;
@@ -24568,7 +24586,7 @@ Actelion Java MolfileCreator 2.0
     const v2 = state.view2d;
     if (v2 && v2.kind === kind && v2.smi === state.smiles) ({ xhi, xlo, yhi, ylo } = v2);
     else state.view2d = null;
-    const M2 = { l: 70, r: 64, t: 70, b: 40 };
+    const M2 = { l: 110, r: 64, t: 84, b: 40 };
     const pw = W - M2.l - M2.r, ph = H - M2.t - M2.b;
     const X = (v) => M2.l + (xhi - v) / (xhi - xlo) * pw;
     const Y = (v) => M2.t + (v - ylo) / (yhi - ylo) * ph;
@@ -24589,20 +24607,47 @@ Actelion Java MolfileCreator 2.0
     const n = Math.min(6e3, Math.round((xhi - xlo) * state.mhz / (fw / 3))), xsP = Array.from({ length: n + 1 }, (_, i) => xlo + (xhi - xlo) * i / n);
     const yH = lineshape(xsP.map((v) => v * state.mhz), sim.freq, sim.inten, fw);
     const ymH = Math.max(...yH, 1e-9);
-    s += `<path d="${xsP.map((v, i) => (i ? "L" : "M") + X(v).toFixed(1) + "," + (M2.t - 6 - yH[i] / ymH * (M2.t - 14)).toFixed(1)).join("")}" fill="none" stroke="${col.ink}" stroke-width="1.1"/>`;
+    const tipNear = (xs, ys, d2) => {
+      let mx = 0;
+      for (let i = 0; i < xs.length; i++) if (Math.abs(xs[i] - d2) <= 0.04) mx = Math.max(mx, ys[i]);
+      return mx;
+    };
+    const uniqSites = [];
+    {
+      const seen = /* @__PURE__ */ new Set();
+      for (const g of p1.groups) if (!seen.has(g.label)) {
+        seen.add(g.label);
+        uniqSites.push(g);
+      }
+    }
+    let sideLabels = [];
+    s += `<path d="${xsP.map((v, i) => (i ? "L" : "M") + X(v).toFixed(1) + "," + (M2.t - 6 - yH[i] / ymH * (M2.t - 34)).toFixed(1)).join("")}" fill="none" stroke="${col.ink}" stroke-width="1.1"/>`;
     const nY = yC ? 1500 : n, ysP = Array.from({ length: nY + 1 }, (_, i) => ylo + (yhi - ylo) * i / nY);
     if (yC) {
       const cg = d.pC.groups, nmax = Math.max(...cg.map((g) => g.n), 1);
-      const base = M2.l - 6, len = M2.l - 18, pts = cg.filter((g) => g.delta > ylo && g.delta < yhi).map((g) => ({ y: Y(g.delta), h: g.n / nmax * len })).sort((p, q) => p.y - q.y);
+      const base = M2.l - 6, len = M2.l - 50, pts = cg.filter((g) => g.delta > ylo && g.delta < yhi).map((g) => ({ y: Y(g.delta), h: g.n / nmax * len })).sort((p, q) => p.y - q.y);
       let dC = `M${base},${M2.t}`;
       for (const q of pts) dC += `L${base},${(q.y - 1.5).toFixed(1)}L${(base - q.h).toFixed(1)},${q.y.toFixed(1)}L${base},${(q.y + 1.5).toFixed(1)}`;
       dC += `L${base},${M2.t + ph}`;
       s += `<path d="${dC}" fill="none" stroke="${col.ink}" stroke-width="1.2" stroke-linejoin="round"/>`;
+      const m = p1.mol;
+      sideLabels = cg.filter((g) => g.delta > ylo && g.delta < yhi).map((g) => {
+        const hl = [...new Set(p1.groups.filter((h) => h.parents.some((a) => g.members.includes(a))).map((h) => h.label))];
+        let t = hl.join(",");
+        if (!t) {
+          const a = g.members[0];
+          let co = false;
+          for (let k = 0; k < m.getConnAtoms(a); k++) if (m.getAtomicNo(m.getConnAtom(a, k)) === 8 && m.getBondOrder(m.getConnBond(a, k)) === 2) co = true;
+          t = co ? "C=O" : "Cq";
+        }
+        return { y: Y(g.delta), x: base - g.n / nmax * len, t };
+      });
     } else {
       const ysP2 = Array.from({ length: n + 1 }, (_, i) => ylo + (yhi - ylo) * i / n);
       const side = lineshape(ysP2.map((v) => v * state.mhz), sim.freq, sim.inten, fw);
       const ymS = Math.max(...side, 1e-9);
-      s += `<path d="${ysP2.map((v, i) => (i ? "L" : "M") + (M2.l - 6 - side[i] / ymS * (M2.l - 14)).toFixed(1) + "," + Y(v).toFixed(1)).join("")}" fill="none" stroke="${col.ink}" stroke-width="1.1"/>`;
+      s += `<path d="${ysP2.map((v, i) => (i ? "L" : "M") + (M2.l - 6 - side[i] / ymS * (M2.l - 50)).toFixed(1) + "," + Y(v).toFixed(1)).join("")}" fill="none" stroke="${col.ink}" stroke-width="1.1"/>`;
+      sideLabels = uniqSites.filter((g) => g.delta > ylo && g.delta < yhi).map((g) => ({ y: Y(g.delta), x: M2.l - 6 - tipNear(ysP2, side, g.delta) / ymS * (M2.l - 50), t: g.label }));
     }
     if (!yC) s += `<line x1="${X(Math.max(xlo, ylo))}" y1="${Y(Math.max(xlo, ylo))}" x2="${X(Math.min(xhi, yhi))}" y2="${Y(Math.min(xhi, yhi))}" stroke="${col.rule}"/>`;
     const neg = IMP_COLORS[0];
@@ -24617,12 +24662,25 @@ Actelion Java MolfileCreator 2.0
     if (kind === "hsqc") {
       s += `<circle cx="10" cy="20" r="5" fill="${col.blue}"/><text x="20" y="24" font-size="12" fill="${col.ink}">CH / CH\u2083</text><circle cx="10" cy="40" r="5" fill="${neg}"/><text x="20" y="44" font-size="12" fill="${col.ink}">CH\u2082</text>`;
     }
-    const seen = /* @__PURE__ */ new Set();
-    for (const g of p1.groups) {
-      if (seen.has(g.label) || g.delta > xhi || g.delta < xlo) continue;
-      seen.add(g.label);
-      s += `<text x="${X(g.delta)}" y="${M2.t + 13}" text-anchor="middle" font-size="11" font-weight="700" fill="${col.blue}">${esc(g.label)}</text>`;
-    }
+    const merge = (items, key) => {
+      const out = [];
+      for (const it of [...items].sort((a, b) => a[key] - b[key])) {
+        const L = out[out.length - 1];
+        if (L && Math.abs(it[key] - L.last) < 12) {
+          L.t += "," + it.t;
+          L.last = it[key];
+          L[key] = (L[key] * L.n + it[key]) / (L.n + 1);
+          L.n++;
+          L.tip = key === "x" ? Math.min(L.tip, it.tip) : Math.min(L.tip, it.tip);
+        } else out.push({ ...it, last: it[key], n: 1 });
+      }
+      for (const L of out) L.t = [...new Set(L.t.split(","))].sort().join(",");
+      return out;
+    };
+    const lab = (x, y, t, anchor) => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${anchor}" font-size="11" font-weight="700" fill="${col.blue}" paint-order="stroke" stroke="${col.bg}" stroke-width="3">${esc(t)}</text>`;
+    const topItems = uniqSites.filter((g) => g.delta <= xhi && g.delta >= xlo).map((g) => ({ x: X(g.delta), tip: M2.t - 6 - tipNear(xsP, yH, g.delta) / ymH * (M2.t - 34), t: g.label }));
+    for (const L of merge(topItems, "x")) s += lab(L.x, Math.max(11, L.tip - 4), L.t, "middle");
+    for (const L of merge(sideLabels.map((q) => ({ y: q.y, tip: q.x, t: q.t })), "y")) s += lab(Math.max(4 + 6.5 * L.t.length, L.tip - 4), L.y + 4, L.t, "end");
     svg.innerHTML = s + `<rect id="zoomBox" x="0" y="0" width="0" height="0" fill="${col.blue}" fill-opacity="0.12" stroke="${col.blue}" stroke-dasharray="4 3" visibility="hidden"/><g id="hair2" visibility="hidden" pointer-events="none"><line id="hairX" y1="4" y2="${M2.t + ph}" stroke="${col.blue}" stroke-width="0.8" opacity="0.7"/><line id="hairY" x1="4" x2="${M2.l + pw}" stroke="${col.blue}" stroke-width="0.8" opacity="0.7"/><text id="hairT" font-size="12" fill="${col.ink}" paint-order="stroke" stroke="${col.bg}" stroke-width="4"></text></g>`;
     svg._peaks = peaks;
     svg._map = { M2, pw, ph, xhi, xlo, yhi, ylo };
@@ -24632,6 +24690,7 @@ Actelion Java MolfileCreator 2.0
     $("twodInfo").innerHTML = pk ? `<b>${esc(pk.text)}</b>` : `${nCross} cross peak${nCross === 1 ? "" : "s"}. Click one to see which atoms it connects.`;
     let note = `${K.name} shows ${K.what}. Positions come from the predicted shifts; contour sizes are only a guide.`;
     if (kind === "hsqc" || kind === "hmbc") note += " OH and NH protons are left out.";
+    if (yC && !Object.keys(state.tables["13C"] || {}).length) note += " <b>Warning: the \xB9\xB3C shift table (data/hose_13C.json) did not load, so carbon shifts are rough generic estimates. Click HSQC or HMBC again to retry.</b>";
     $("twodNote").innerHTML = note;
   }
   function select(label) {
@@ -24677,13 +24736,8 @@ Actelion Java MolfileCreator 2.0
       $("status").textContent = "";
       if (nuc !== "1H" && !state.tables[nuc]) {
         $("status").textContent = `Loading the ${NUC_LABEL[nuc]} shift table\u2026`;
-        try {
-          state.tables[nuc] = (await (await fetch(`data/hose_${nuc}.json`)).json()).table;
-          $("status").textContent = "";
-        } catch {
-          state.tables[nuc] = {};
-          $("status").textContent = `Could not load data/hose_${nuc}.json, so ${NUC_LABEL[nuc]} shifts are generic estimates.`;
-        }
+        const t = await loadTable(nuc);
+        $("status").textContent = t ? "" : `Could not load data/hose_${nuc}.json, so ${NUC_LABEL[nuc]} shifts are generic estimates. Switch the nucleus again to retry.`;
       }
       state.nuc = nuc;
       state.integ = nuc !== "13C";
@@ -24870,6 +24924,7 @@ Actelion Java MolfileCreator 2.0
       state.exp2d = b.dataset.k;
       state.pk2 = null;
       state.view2d = null;
+      state.cache2d.failC = false;
       draw2D();
     });
     {
