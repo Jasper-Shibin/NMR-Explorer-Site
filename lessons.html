@@ -63,6 +63,7 @@ button:hover{border-color:var(--blue)}
 .pascal .on{color:var(--blue);font-weight:700}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{font-size:13px;min-height:32px;padding:3px 10px;border-radius:16px}
+.chip[aria-pressed=true]{border-color:var(--blue);color:var(--blue);font-weight:600}
 .ok{color:var(--good);font-weight:600}.bad{color:var(--coral);font-weight:600}
 footer{padding:18px max(4vw,16px) 32px;color:var(--mute);font-size:13px}
 footer a{color:var(--blue)}
@@ -88,11 +89,11 @@ svg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
 <section class="lesson" id="spin">
   <div class="txt">
     <h2><span class="num">1</span>Spin and the magnet</h2>
-    <p>Many nuclei (¹H, ¹³C, ¹⁹F, ³¹P…) behave like tiny bar magnets: they have <b>spin</b>. In the strong field B₀ of the spectrometer they line up with or against the field, and the spin axis <b>precesses</b> around B₀ like a spinning top.</p>
+    <p>Many nuclei (¹H, ¹³C, ¹⁹F, ³¹P…) behave like tiny bar magnets: they have <b>spin</b>. The strong field B₀ of the spectrometer gives a spin-½ nucleus two energy levels, often drawn as "with" and "against" the field. The spin axis <b>precesses</b> around B₀ like a spinning top.</p>
     <p>The precession frequency, the <b>Larmor frequency</b>, is what the spectrometer detects. It depends only on the nucleus and the field strength.</p>
     <div class="eq">ν = γ B₀ / 2π</div>
     <p class="eqnote">ν: Larmor frequency · γ: gyromagnetic ratio (a fixed property of each isotope) · B₀: field in tesla. A "400 MHz spectrometer" is named after the ¹H frequency in its magnet (9.4 T).</p>
-    <p>The two energy levels are very close, so only a few nuclei in every million are in excess in the lower level. That tiny excess is all the signal there is, which is why NMR needs strong magnets.</p>
+    <p>The two energy levels are very close, so the lower one holds only a few dozen more ¹H nuclei per million than the upper. The whole signal comes from that tiny excess, which is why NMR needs strong magnets.</p>
     <div class="try"><b>Try this:</b> switch from ¹H to ¹³C at the same field. The frequency drops to about a quarter, and the excess population shrinks too. Then pick ²H (I = 1): it has three energy levels instead of two.</div>
   </div>
   <div>
@@ -105,17 +106,18 @@ svg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
 <section class="lesson" id="shift">
   <div class="txt">
     <h2><span class="num">2</span>Chemical shift</h2>
-    <p>Electrons around a nucleus create a small field that opposes B₀, so each proton feels a slightly different field depending on its surroundings. A proton with less electron density around it (next to O, a C=O or an aromatic ring) is <b>deshielded</b> and resonates at higher frequency.</p>
+    <p>Electrons around a nucleus create a small field that opposes B₀, so each proton feels a slightly different field depending on its surroundings. A proton that feels more of the field is <b>deshielded</b> and resonates at higher frequency.</p>
+    <p>An electronegative atom such as O deshields by pulling electron density away. A benzene ring does it differently: its circulating π electrons make a small field that adds to B₀ at the ring protons. A C=O group has both effects.</p>
     <p>The differences are only parts per million of the spectrometer frequency, so we report them in <b>ppm</b> relative to TMS. That makes shifts the same on every spectrometer.</p>
     <div class="eq">δ (ppm) = (ν − ν<sub>TMS</sub>) / ν<sub>spectrometer</sub> × 10⁶</div>
-    <p class="eqnote">On a 400 MHz instrument, 1 ppm = 400 Hz; on 600 MHz, 1 ppm = 600 Hz.</p>
+    <p class="eqnote">On a 400 MHz instrument, 1 ppm = 400 Hz; on 600 MHz, 1 ppm = 600 Hz. The regions in the figure are typical values; substituents can move alkene and aromatic protons by up to about 1 ppm.</p>
     <div class="try"><b>Try this:</b> switch the axis to Hz and move the spectrometer slider: the peaks spread apart in Hz. Switch back to ppm: they don't move at all. Then drag "your proton" through the shift regions.</div>
   </div>
   <div>
     <div class="fig"><svg id="f2" role="img" aria-label="spectrum showing chemical shift regions"></svg></div>
     <div class="ctrl"><label>Spectrometer <input type="range" id="l2mhz" min="60" max="1200" step="20" value="400"><span class="v" id="l2mhzv"></span></label>
       <label><input type="radio" name="l2u" value="ppm" checked> ppm axis</label><label><input type="radio" name="l2u" value="Hz"> Hz axis</label>
-      <label>Your proton δ <input type="range" id="l2d" min="0" max="12" step="0.05" value="4.1"><span class="v" id="l2dv"></span></label></div>
+      <label>Your proton δ <input type="range" id="l2d" min="0" max="14" step="0.05" value="4.1"><span class="v" id="l2dv"></span></label></div>
     <div class="read" id="l2read"></div>
   </div>
 </section>
@@ -208,7 +210,7 @@ svg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
   <div class="txt">
     <h2><span class="num">8</span>Decoupling and quadrupolar collapse</h2>
     <p><b>Decoupling</b> irradiates a nucleus so its spin flips very fast. Its neighbours then only see the average, and the splitting disappears. Routine ¹³C spectra are ¹H-decoupled for this reason.</p>
-    <p>Quadrupolar nuclei (¹⁴N, ¹¹B, ²H, Cl, Br…) can do this to themselves. They relax quickly, so their spin state flips on its own. When the flipping rate k is much larger than the coupling (in s⁻¹ vs 2πJ), the multiplet collapses into one line. Most N–H couplings are invisible for this reason; the ¹⁴N triplet of NH₄⁺ is a rare exception.</p>
+    <p>Many quadrupolar nuclei (¹⁴N, ¹¹B, Cl, Br…) do this to themselves. They relax quickly, so their spin state flips on its own. When the flipping rate k is much larger than the coupling (in s⁻¹ vs 2πJ), the multiplet collapses into one line. Most ¹H–¹⁴N couplings are invisible for this reason; the ¹⁴N triplet of NH₄⁺ is a rare exception. ²H has a small quadrupole moment and relaxes slowly, so its splittings survive (the CDCl₃ triplet of lesson 6).</p>
     <div class="eq">collapse when k ≫ 2πJ</div>
     <p class="eqnote">The same maths describes chemical exchange (OH protons, rotating amides).</p>
     <div class="try"><b>Try this:</b> start slow (sharp 1 : 1 : 1 triplet), then speed up the relaxation: the lines broaden, merge and sharpen into one. Tick "decouple" for the instant version.</div>
@@ -244,9 +246,9 @@ svg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
     <h2><span class="num">10</span>When first order breaks: second-order spectra</h2>
     <p>The n + 1 rule assumes the shift difference Δν (in Hz) is much larger than J. When Δν/J gets small, the two multiplets lean towards each other (<b>roofing</b>), inner lines grow, outer lines shrink, and extra lines can appear. In the limit Δν = 0 the coupling becomes invisible: the protons are equivalent.</p>
     <p>Because Δν in Hz grows with the field, a spectrum that is messy at 60 MHz can be first order at 600 MHz.</p>
-    <div class="eq">first order when Δν / J ≳ 10</div>
+    <div class="eq">first order when Δν / J ≳ 5</div>
     <p class="eqnote">Spin systems are named by letters: AX (far apart), AB (close), A₂X₃ (an ethyl group far from its partner)…</p>
-    <div class="try"><b>Try this:</b> with AB, slide Δδ towards 0 and watch the quartet "roof" and finally collapse. Choose A₂B₃ (an ethyl group) and lower the field to 60 MHz. The dashed line is what the n + 1 rule would predict.</div>
+    <div class="try"><b>Try this:</b> with AB, slide Δδ towards 0 and watch the two doublets "roof" and finally collapse into one line. Choose A₂B₃ (an ethyl group) and lower the field to 60 MHz. The dashed line is what the n + 1 rule would predict.</div>
   </div>
   <div>
     <div class="fig"><svg id="f10" role="img" aria-label="AB spin system changing from first to second order"></svg></div>
@@ -263,7 +265,7 @@ svg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
     <p>Real spectra contain more than your compound: TMS at 0 ppm, the residual protons of the deuterated solvent (CHCl₃ at 7.26 in CDCl₃), water, and leftover work-up solvents. Their positions are tabulated (Fulmer et al. 2010), so you can recognise them.</p>
     <p>Integrals also tell you <b>how much</b> impurity there is. Divide each integral by its number of protons, then compare.</p>
     <div class="eq">mol % = (I<sub>imp</sub> / n<sub>imp</sub>) ÷ (I<sub>cmpd</sub> / n<sub>cmpd</sub>) × 100</div>
-    <p class="eqnote">I: integral · n: number of protons in that peak. For wt %, multiply each mole amount by its molar mass.</p>
+    <p class="eqnote">This is mol % relative to your compound. I: integral · n: number of protons in that peak. For wt %, multiply each mole amount by its molar mass.</p>
     <div class="try"><b>Try this:</b> the sample below is methyl benzoate in CDCl₃ with a hidden amount of one impurity. Find the impurity peak, read the integrals (OCH₃ is set to 3.00) and enter the mol %. Then press "new sample".</div>
   </div>
   <div>
@@ -277,7 +279,7 @@ svg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
   <div class="txt">
     <h2><span class="num">12</span>Equivalent or not?</h2>
     <p>Protons in the same environment give one signal. To find out whether two protons are equivalent, use the <b>replace-one-H test</b>: replace each one by a dummy group Z in turn and compare the two products.</p>
-    <p><b>Identical</b> products: the protons are equivalent. <b>Mirror images</b> (enantiomers): still equivalent in a normal solvent. <b>Diastereomers</b>: the protons are <b>diastereotopic</b>. They have different shifts and split each other. This happens to a CH₂ group whenever the molecule has a stereocentre.</p>
+    <p><b>Identical</b> products: the protons are equivalent. <b>Mirror images</b> (enantiomers): still equivalent in a normal solvent. <b>Diastereomers</b>: the protons are <b>diastereotopic</b>. They have different shifts and split each other. This usually happens to a CH₂ group when the molecule has a stereocentre, and sometimes when it has none. The two shifts can also coincide by chance.</p>
     <div class="eq">same product or mirror image → one signal · diastereomer → two signals</div>
     <p class="eqnote">Equal shifts are not the whole story. Protons that are chemically equivalent but couple differently to a neighbour are not <i>magnetically</i> equivalent, and the n + 1 rule then fails (see 4-chloroanisole).</p>
     <div class="try"><b>Try this:</b> in 2-butanol, click Hₐ, then H<sub>b</sub>. Tick "pretend equivalent" to see the textbook quintet-like pattern, then untick it and widen the shift difference. Switch to ethyl acetate and 4-chloroanisole and compare the Z products.</div>
@@ -294,17 +296,17 @@ svg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
 <section class="lesson" id="karplus">
   <div class="txt">
     <h2><span class="num">13</span>What J tells you about structure</h2>
-    <p>The size of a coupling depends on geometry. For protons on neighbouring carbons (³J), it depends on the <b>dihedral angle</b> φ between the two C–H bonds, as seen looking down the C–C bond. This is the Karplus curve: large near 180°, almost zero near 90°.</p>
-    <div class="eq">³J ≈ A cos²φ + B cosφ + C</div>
-    <p class="eqnote">Typical A = 7.8, B = −1.1, C = 1.4 Hz. Electronegative groups lower the values a little.</p>
-    <p>The same idea gives ranges worth remembering:</p>
-    <p>Alkenes: <b>trans</b> 12–18 Hz · <b>cis</b> 6–12 Hz · geminal (=CH₂) 0–3 Hz.<br>Benzene rings: <b>ortho</b> 7–9 Hz · <b>meta</b> 1–3 Hz · <b>para</b> 0–1 Hz.<br>Cyclohexanes: <b>axial–axial</b> 8–12 Hz · axial–equatorial and equatorial–equatorial 2–5 Hz.</p>
-    <div class="try"><b>Try this:</b> turn the back carbon and watch the doublet open and close. Use the buttons to jump to the chair-cyclohexane angles. In the <a href="index.html">explorer</a>, compare ethyl cinnamate's alkene doublets (J ≈ 16 Hz, trans).</div>
+    <p>The size of a coupling depends on geometry. For protons on neighbouring carbons (³J) it follows the <b>dihedral angle</b> φ, the angle between the two C–H bonds when you look straight down the C–C bond. The <b>Karplus curve</b> shows how: J is largest at 180°, smallest near 90°, and large again at 0°.</p>
+    <div class="eq">³J ≈ 7 − cos φ + 5 cos 2φ</div>
+    <p class="eqnote">J in Hz. Published versions of this curve differ by a few Hz, and electronegative groups lower the values, so use it to tell a large J from a small one.</p>
+    <p>A chain that rotates freely shows the average over its three staggered shapes: (4 + 4 + 13) / 3 = 7 Hz, the usual J of an ethyl group. In a ring or an alkene the angle is fixed, so J tells you the geometry:</p>
+    <p>Cyclohexane chairs: <b>axial–axial</b> 10–12 Hz · axial–equatorial and equatorial–equatorial 3–4 Hz.<br>Alkenes: <b>trans</b> (φ = 180°) 14–17 Hz · <b>cis</b> (φ = 0°) 8–12 Hz · geminal (=CH₂) 0–2 Hz.<br>Benzene rings: <b>ortho</b> about 7.5 Hz · <b>meta</b> about 1.5 Hz · <b>para</b> about 0.7 Hz.</p>
+    <div class="try"><b>Try this:</b> turn the back carbon and watch the point move along the curve while the doublet opens and closes. Then press "free rotation" and compare with lesson 4. In the <a href="index.html">explorer</a>, look at ethyl cinnamate's alkene doublets (J ≈ 15.5 Hz, trans).</div>
   </div>
   <div>
-    <div class="fig"><svg id="f13" role="img" aria-label="Newman projection, Karplus curve and the resulting doublet"></svg></div>
+    <div class="fig"><svg id="f13" style="height:470px" role="img" aria-label="Newman projection, Karplus curve and the resulting doublet"></svg></div>
     <div class="ctrl"><label>Dihedral angle φ <input type="range" id="l13p" min="0" max="180" step="1" value="60"><span class="v" id="l13pv"></span></label>
-      <button class="chip" data-phi="60">gauche, ax–eq (60°)</button><button class="chip" data-phi="180">anti, ax–ax (180°)</button><button class="chip" data-phi="90">90°</button></div>
+      <span class="chips"><button class="chip" data-phi="60">gauche (60°)</button><button class="chip" data-phi="90">90°</button><button class="chip" data-phi="180">anti (180°)</button><button class="chip" data-phi="avg">free rotation</button></span></div>
     <div class="read" id="l13read"></div>
   </div>
 </section>
@@ -329,8 +331,8 @@ svg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
     <h2><span class="num">15</span>COSY: which protons are coupled</h2>
     <p><b>COSY</b> (COrrelation SpectroscopY) shows which protons are coupled to each other, usually through 2 or 3 bonds (H–C–H and H–C–C–H). It is the quickest way to walk along a chain: start at one signal, find its cross peak, move to the partner, and repeat.</p>
     <p>A cross peak is stronger when the coupling is larger. Couplings below about 1–2 Hz (meta, long-range, allylic) often give weak or no cross peaks, so a missing cross peak does not prove two protons are far apart.</p>
-    <p>Protons on O or N usually exchange too fast to couple, so they rarely show COSY cross peaks.</p>
-    <div class="try"><b>Try this:</b> in 1-propanol, walk from the CH₃ to the CH₂O. Then open ethyl cinnamate and raise the "smallest J seen" slider: the 7 Hz ethyl pair goes first, the ring next, and the 16 Hz alkene pair last.</div>
+    <p>OH and amine NH protons usually exchange too fast to couple, so they rarely show COSY cross peaks. The NH of an amide exchanges slowly and usually does couple to the CH next to it.</p>
+    <div class="try"><b>Try this:</b> in 1-propanol, walk from the CH₃ to the CH₂O. Then open ethyl cinnamate and raise the "smallest J seen" slider: the 7 Hz ethyl pair goes before the 7.5 Hz ring pairs, and the 15.5 Hz alkene pair stays to the end.</div>
   </div>
   <div>
     <div class="fig tall"><svg id="f15" role="img" aria-label="COSY map with the structure"></svg></div>
@@ -343,7 +345,7 @@ svg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
 <section class="lesson" id="hsqc">
   <div class="txt">
     <h2><span class="num">16</span>HSQC: which H sits on which C</h2>
-    <p><b>HSQC</b> (Heteronuclear Single Quantum Coherence) connects each proton to the atom it is directly bonded to, through the one-bond coupling (¹J<sub>CH</sub> ≈ 125–170 Hz). The x-axis is ¹H, the y-axis is ¹³C. Each C–H gives one spot.</p>
+    <p><b>HSQC</b> (Heteronuclear Single Quantum Coherence) connects each proton to the atom it is directly bonded to, through the one-bond coupling (¹J<sub>CH</sub> ≈ 125–175 Hz). The x-axis is ¹H, the y-axis is ¹³C. Each C–H gives one spot.</p>
     <p>Carbons without hydrogens (C=O, quaternary carbons) give <b>no</b> HSQC peak. Two protons on one carbon at different shifts (a diastereotopic CH₂) give two spots at the same carbon shift.</p>
     <p>In an <b>edited HSQC</b>, CH₂ peaks have the opposite sign to CH and CH₃ peaks (here red vs blue), so you can count hydrogens on each carbon, like a DEPT-135 spectrum.</p>
     <p>The same experiment works with other nuclei. A <b>¹H–¹⁵N HSQC</b> shows each N–H (amides, amines, indoles), and is the standard "fingerprint" spectrum of a protein, one spot per backbone N–H. ¹⁵N is only 0.37 % abundant, so detecting it through the attached proton is what makes it practical.</p>
@@ -360,8 +362,8 @@ svg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
 <section class="lesson" id="hmbc">
   <div class="txt">
     <h2><span class="num">17</span>HMBC: two and three bonds away</h2>
-    <p><b>HMBC</b> (Heteronuclear Multiple Bond Correlation) connects a proton to carbons <b>two or three bonds</b> away (²J<sub>CH</sub>, ³J<sub>CH</sub>, a few Hz). One-bond peaks are suppressed. Its big use is to cross atoms that have no hydrogens: a C=O, a quaternary carbon, an O or N in a chain. COSY and HSQC cannot see across them.</p>
-    <p>²J and ³J peaks look alike, and ³J is often the stronger. A ³J peak can be missing when the H–C–C–C dihedral angle is near 90° (the Karplus relationship again), and occasional ⁴J peaks appear in conjugated systems.</p>
+    <p><b>HMBC</b> (Heteronuclear Multiple Bond Correlation) connects a proton to carbons <b>two or three bonds</b> away (²J<sub>CH</sub>, ³J<sub>CH</sub>, 0–8 Hz). One-bond peaks are mostly suppressed; any that leak through show up as wide doublets. Its big use is to cross atoms that have no hydrogens: a C=O, a quaternary carbon, an O or N in a chain. COSY and HSQC cannot see across them.</p>
+    <p>²J and ³J peaks look alike, and in aromatic rings ³J is usually the stronger. A ³J peak can be weak or missing when the H–C–C–C dihedral angle is about 60–90° (the Karplus relationship again), and occasional ⁴J peaks appear in conjugated systems.</p>
     <p><b>¹H–¹⁵N HMBC</b> works the same way and finds nitrogens two or three bonds from a proton, even nitrogens with no H. It is widely used to place the nitrogens in heterocycles.</p>
     <div class="try"><b>Try this:</b> in ethyl cinnamate, find the carbon at about 167 ppm (C=O). Which protons see it? They connect the ethyl group on one side to the alkene on the other. Tick "show HSQC peaks" to tell the one-bond peaks apart.</div>
   </div>
@@ -376,7 +378,7 @@ svg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
 <section class="lesson" id="solve">
   <div class="txt">
     <h2><span class="num">18</span>Putting it together</h2>
-    <p>An unknown liquid has the formula <b>C₅H₁₀O₂</b> (one ring or double bond). Three esters fit: propyl acetate, methyl butanoate and ethyl propanoate. Use the spectra one at a time to decide.</p>
+    <p>An unknown liquid has the formula <b>C₅H₁₀O₂</b> (one ring or double bond). Consider three of the esters that fit: propyl acetate, methyl butanoate and ethyl propanoate. Use the spectra one at a time to decide.</p>
     <p>The usual order: ¹H for the pieces (shift, integral, splitting), COSY to join protons into chains, HSQC to put each proton on its carbon, and HMBC to join the chains across atoms with no hydrogen.</p>
     <div class="try"><b>Try this:</b> before each step, guess what the next spectrum will show. Then press the step button and check.</div>
   </div>
@@ -394,6 +396,6 @@ svg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
 <footer>
   NMR-Explorer lessons · simulations run in your browser (first-order patterns, exact spin-Hamiltonian for lesson 10, exchange line shapes for lesson 8). Isotope data: IUPAC 2001 (Harris et al.). Solvent and impurity shifts: Fulmer et al., <i>Organometallics</i> 2010, 29, 2176 (to be re-checked before release). 2D lessons (14–18): spectra predicted by the explorer's method for fixed example molecules (contains information from nmrshiftdb2, www.nmrshiftdb.org; S. Kuhn, N. E. Schlörer, <i>Magn. Reson. Chem.</i> 2015, 53, 582); cross-peak intensities are qualitative. Inspired by and extending E. D. Doidge, <i>J. Chem. Educ.</i> 2025, 102, 4519. Code: MIT.
 </footer>
-<script defer src="lessons.bundle.js?v=my2f6n57"></script>
+<script defer src="lessons.bundle.js?v=my2fj1kj"></script>
 </body>
 </html>

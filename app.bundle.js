@@ -1,4 +1,4 @@
-(function(){var B='my2f6n57';try{if(location.protocol==='file:')return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||!j.v||j.v===B)return;var k='nmrx_reload_'+j.v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.href);}).catch(function(){});}catch(e){}})();window.OCL_RESOURCES_URL=window.OCL_RESOURCES_URL||'vendor/openchemlib/resources.json';window.__NMRX_HOSE=window.__NMRX_HOSE||{};(function(){var f=window.fetch;window.fetch=function(u){var s=String(u);if(/resources\.json$/.test(s)&&typeof window.__NMRX_RES==='string'){var t=window.__NMRX_RES;return Promise.resolve({ok:true,status:200,text:function(){return Promise.resolve(t);},json:function(){return Promise.resolve(JSON.parse(t));}});}var m=/data\/hose_(\w+)\.json$/.exec(s);if(m&&window.__NMRX_HOSE[m[1]]){var d=window.__NMRX_HOSE[m[1]];return Promise.resolve({ok:true,json:function(){return Promise.resolve(d);}});}return f?f.apply(this,arguments):Promise.reject(new Error('offline'));};})();
+(function(){var B='my2fj1kj';try{if(location.protocol==='file:')return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||!j.v||j.v===B)return;var k='nmrx_reload_'+j.v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.href);}).catch(function(){});}catch(e){}})();window.OCL_RESOURCES_URL=window.OCL_RESOURCES_URL||'vendor/openchemlib/resources.json';window.__NMRX_HOSE=window.__NMRX_HOSE||{};(function(){var f=window.fetch;window.fetch=function(u){var s=String(u);if(/resources\.json$/.test(s)&&typeof window.__NMRX_RES==='string'){var t=window.__NMRX_RES;return Promise.resolve({ok:true,status:200,text:function(){return Promise.resolve(t);},json:function(){return Promise.resolve(JSON.parse(t));}});}var m=/data\/hose_(\w+)\.json$/.exec(s);if(m&&window.__NMRX_HOSE[m[1]]){var d=window.__NMRX_HOSE[m[1]];return Promise.resolve({ok:true,json:function(){return Promise.resolve(d);}});}return f?f.apply(this,arguments):Promise.reject(new Error('offline'));};})();
 (() => {
   var __defProp = Object.defineProperty;
   var __typeError = (msg) => {
@@ -22469,24 +22469,29 @@ Actelion Java MolfileCreator 2.0
   // nmr/js/predict.js
   var J_RULES = {
     geminal_sp3: -12.5,
-    geminal_sp2: 1.5,
+    geminal_sp2: 1,
     vicinal_sp3: 7,
     vicinal_aldehyde: 2.5,
     vicinal_sp2_sp3: 7,
     vicinal_sp2_sp2_single: 10.5,
-    ortho: 7.8,
+    ortho: 7.5,
     ortho_heteroaromatic: 5.5,
-    meta: 1.6,
-    alkene_cis: 10.5,
-    alkene_trans: 16,
+    meta: 1.5,
+    alkene_cis: 10,
+    alkene_trans: 15.5,
     allylic: -1.5
+  };
+  var J_FIVE_RING = {
+    furan: { J23: 1.8, J34: 3.4, J24: 0.9, J25: 1.5 },
+    pyrrole: { J23: 2.6, J34: 3.5, J24: 1.3, J25: 2.1 },
+    thiophene: { J23: 5.1, J34: 3.5, J24: 1, J25: 2.8 }
   };
   var FALLBACK = (ctx) => {
     const { el, aromatic, sp2, carbonyl } = ctx;
     if (el === 8) return 2;
     if (el === 7) return 2;
     if (el === 16) return 1.5;
-    if (carbonyl) return 9.7;
+    if (carbonyl) return 10;
     if (aromatic) return 7.2;
     if (sp2) return 5.5;
     return 1.3;
@@ -22494,7 +22499,7 @@ Actelion Java MolfileCreator 2.0
   var XH_TYPICAL = {
     alcohol: 2,
     phenol: 5.5,
-    acid: 11,
+    acid: 13,
     amine: 1.5,
     aniline: 3.6,
     amide: 6,
@@ -22578,6 +22583,20 @@ Actelion Java MolfileCreator 2.0
       const ax = mH.getAtomX(a), ay = mH.getAtomY(a);
       return Math.sign((mH.getAtomX(b) - ax) * (mH.getAtomY(p) - ay) - (mH.getAtomY(b) - ay) * (mH.getAtomX(p) - ax));
     };
+    const ringSet = mH.getRingSet();
+    const rings = Array.from({ length: ringSet.getSize() }, (_, r) => [...ringSet.getRingAtoms(r)]);
+    const sharedRing = (a, b) => rings.find((r) => r.includes(a) && r.includes(b));
+    const hetero = (x) => mH.getAtomicNo(x) !== 6;
+    const fiveRingJ = (a, b, ring) => {
+      if (!ring || ring.length !== 5 || !ring.some(hetero)) return null;
+      const els = ring.map((x) => mH.getAtomicNo(x));
+      const T = J_FIVE_RING[els.includes(16) ? "thiophene" : els.includes(8) ? "furan" : "pyrrole"];
+      const i = ring.indexOf(a), j = ring.indexOf(b), at = (k) => ring[(k + 5) % 5];
+      const nextToHetero = (k) => hetero(at(k - 1)) || hetero(at(k + 1));
+      if (at(i + 1) === b || at(i - 1) === b) return nextToHetero(i) || nextToHetero(j) ? T.J23 : T.J34;
+      const between = at(i + 2) === b ? at(i + 1) : at(i - 1);
+      return hetero(between) ? T.J25 : T.J24;
+    };
     const Jpair = (h1, h2) => {
       const a = parent.get(h1), b = parent.get(h2);
       if (shiftOf.get(a)?.exchangeable || shiftOf.get(b)?.exchangeable) return [0, ""];
@@ -22587,6 +22606,8 @@ Actelion Java MolfileCreator 2.0
         const bond = mH.getBond(a, b);
         if (bond < 0) return [0, ""];
         if (mH.isAromaticBond(bond)) {
+          const five = fiveRingJ(a, b, sharedRing(a, b));
+          if (five !== null) return [five, "ortho"];
           const het = mH.isRingAtom(a) && [a, b].some((x) => {
             for (let i = 0; i < mH.getConnAtoms(x); i++) {
               const o = mH.getConnAtom(x, i);
@@ -22607,7 +22628,11 @@ Actelion Java MolfileCreator 2.0
         return [J_RULES.vicinal_sp3, "vicinal"];
       }
       if (d === 4) {
-        if (isArom(a) && isArom(b) && mH.getPathLength(a, b) === 2) return [J_RULES.meta, "meta"];
+        if (isArom(a) && isArom(b) && mH.getPathLength(a, b) === 2) {
+          const ring = sharedRing(a, b);
+          if (!ring) return [0, ""];
+          return [fiveRingJ(a, b, ring) ?? J_RULES.meta, "meta"];
+        }
         for (let i = 0; i < mH.getConnAtoms(a); i++) {
           const x = mH.getConnAtom(a, i);
           if (mH.getBond(x, b) >= 0 && !isArom(x)) {
@@ -22695,7 +22720,7 @@ Actelion Java MolfileCreator 2.0
       const v = Math.abs(J[gi][k]);
       if (k === gi || v < 0.7) return;
       if (h.label === g.label && Math.abs(h.delta - g.delta) < 1e-9) return;
-      if (Math.abs(h.delta - g.delta) * mhz < 3 * v) strong = true;
+      if (Math.abs(h.delta - g.delta) * mhz < 5 * v) strong = true;
       const p = parts.find((x) => Math.abs(x.J - v) < 0.6);
       if (p) {
         p.n += h.n;
@@ -23102,7 +23127,7 @@ Actelion Java MolfileCreator 2.0
     pC.groups.forEach((g, k) => g.members.forEach((a) => m.set(a, k)));
     return m;
   };
-  function correlations(kind, p1, pC) {
+  function correlations(kind, p1, pC, cName = null) {
     const m = p1.mol, G = p1.groups, peaks = [];
     const add = (pk) => {
       const same = peaks.find((q) => Math.abs(q.x - pk.x) < 1e-6 && Math.abs(q.y - pk.y) < 1e-6 && q.sign === pk.sign);
@@ -23147,7 +23172,7 @@ Actelion Java MolfileCreator 2.0
             text: `${lab(g)} (${g.delta.toFixed(2)}) on a CH${nH > 1 ? nH : ""} carbon at ${pC.groups[k].delta.toFixed(1)} ppm${nH === 2 ? " (CH\u2082: negative)" : ""}`
           });
         } else {
-          pC.groups.forEach((c) => {
+          pC.groups.forEach((c, ci) => {
             let best = 99;
             for (const b of c.members) if (b !== a) best = Math.min(best, m.getPathLength(a, b));
             if (best !== 1 && best !== 2) return;
@@ -23161,7 +23186,7 @@ Actelion Java MolfileCreator 2.0
               a: g.parents,
               b: c.members,
               ga: g.label,
-              text: `${lab(g)} (${g.delta.toFixed(2)}) \u2192 carbon at ${c.delta.toFixed(1)} ppm, ${nb} bonds (${nb}J)`
+              text: `${lab(g)} (${g.delta.toFixed(2)}) \u2192 ${cName ? cName(ci) : "carbon"} at ${c.delta.toFixed(1)} ppm, ${nb} bonds (${nb}J)`
             });
           });
         }
@@ -24312,6 +24337,7 @@ Actelion Java MolfileCreator 2.0
     }
     for (let i = 0; i < n; i++) {
       const labs = [...new Set(p.groups.filter((g) => g.parents.includes(i)).map((g) => g.label))];
+      if (opt.extra && opt.extra.has(i)) labs.push(opt.extra.get(i));
       if (!labs.length) continue;
       const [x, y] = P(i);
       let vx = 0, vy = 0;
@@ -24321,6 +24347,19 @@ Actelion Java MolfileCreator 2.0
         vy += py - y;
       }
       let len = Math.hypot(vx, vy);
+      if (len < BL * 0.3) {
+        let rx = 0, ry = 0;
+        for (let k = 0; k < m.getConnAtoms(i); k++) if (m.isRingBond(m.getConnBond(i, k))) {
+          const [px, py] = P(m.getConnAtom(i, k));
+          rx += px - x;
+          ry += py - y;
+        }
+        if (Math.hypot(rx, ry) > 1e-6) {
+          vx = -rx;
+          vy = -ry;
+          len = Math.hypot(vx, vy);
+        }
+      }
       if (len < 1e-6) {
         vx = 0;
         vy = -1;
@@ -24557,7 +24596,30 @@ Actelion Java MolfileCreator 2.0
       msg(d.wait);
       return;
     }
-    const p1 = d.p1, peaks = correlations(kind, p1, d.pC);
+    const qLab = /* @__PURE__ */ new Map(), cNames = [];
+    if (d.pC) {
+      const used = new Set(d.p1.groups.map((g) => g.label));
+      let next = 0;
+      const nextLetter = () => {
+        let t;
+        do {
+          t = String.fromCharCode(97 + next % 26) + (next >= 26 ? String(Math.floor(next / 26)) : "");
+          next++;
+        } while (used.has(t));
+        return t;
+      };
+      d.pC.groups.forEach((g, k) => {
+        const hl = [...new Set(d.p1.groups.filter((h) => h.parents.some((a) => g.members.includes(a))).map((h) => h.label))];
+        if (hl.length) {
+          cNames[k] = { t: hl.join(","), q: false };
+          return;
+        }
+        const t = nextLetter();
+        g.members.forEach((a) => qLab.set(a, t));
+        cNames[k] = { t, q: true };
+      });
+    }
+    const p1 = d.p1, peaks = correlations(kind, p1, d.pC, (k) => cNames[k]?.q ? `carbon ${cNames[k].t}` : `the C of ${cNames[k]?.t}`);
     const yC = K.y === "13C";
     const hs = p1.groups.map((g) => g.delta);
     if (!hs.length) {
@@ -24630,18 +24692,7 @@ Actelion Java MolfileCreator 2.0
       for (const q of pts) dC += `L${base},${(q.y - 1.5).toFixed(1)}L${(base - q.h).toFixed(1)},${q.y.toFixed(1)}L${base},${(q.y + 1.5).toFixed(1)}`;
       dC += `L${base},${M2.t + ph}`;
       s += `<path d="${dC}" fill="none" stroke="${col.ink}" stroke-width="1.2" stroke-linejoin="round"/>`;
-      const m = p1.mol;
-      sideLabels = cg.filter((g) => g.delta > ylo && g.delta < yhi).map((g) => {
-        const hl = [...new Set(p1.groups.filter((h) => h.parents.some((a) => g.members.includes(a))).map((h) => h.label))];
-        let t = hl.join(",");
-        if (!t) {
-          const a = g.members[0];
-          let co = false;
-          for (let k = 0; k < m.getConnAtoms(a); k++) if (m.getAtomicNo(m.getConnAtom(a, k)) === 8 && m.getBondOrder(m.getConnBond(a, k)) === 2) co = true;
-          t = co ? "C=O" : "Cq";
-        }
-        return { y: Y(g.delta), x: base - g.n / nmax * len, t };
-      });
+      sideLabels = cg.map((g, k) => ({ g, k })).filter(({ g }) => g.delta > ylo && g.delta < yhi).map(({ g, k }) => ({ y: Y(g.delta), x: base - g.n / nmax * len, t: cNames[k].t }));
     } else {
       const ysP2 = Array.from({ length: n + 1 }, (_, i) => ylo + (yhi - ylo) * i / n);
       const side = lineshape(ysP2.map((v) => v * state.mhz), sim.freq, sim.inten, fw);
@@ -24685,7 +24736,7 @@ Actelion Java MolfileCreator 2.0
     svg._peaks = peaks;
     svg._map = { M2, pw, ph, xhi, xlo, yhi, ylo };
     const pk = state.pk2 != null ? peaks[state.pk2] : null;
-    drawStruct($("struct2"), { pred: p1, hl: pk ? { a: pk.a, b: pk.b } : { a: [], b: [] } });
+    drawStruct($("struct2"), { pred: p1, extra: qLab, hl: pk ? { a: pk.a, b: pk.b } : { a: [], b: [] } });
     const nCross = peaks.filter((q) => !q.diag).length;
     $("twodInfo").innerHTML = pk ? `<b>${esc(pk.text)}</b>` : `${nCross} cross peak${nCross === 1 ? "" : "s"}. Click one to see which atoms it connects.`;
     let note = `${K.name} shows ${K.what}. Positions come from the predicted shifts; contour sizes are only a guide.`;
