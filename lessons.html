@@ -191,7 +191,7 @@ svg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
 <section class="lesson" id="satellites">
   <div class="txt">
     <h2><span class="num">7</span>Satellites and natural abundance</h2>
-    <p>Only some isotopes are NMR-active. Only 1.1 % of carbon is ¹³C, so only 1.1 % of molecules show a ¹H–¹³C coupling. Their lines appear as small <b>satellites</b> either side of the main peak. The rest of the molecules give the uncoupled peak.</p>
+    <p>Only some isotopes are NMR-active. Just 1.1 % of carbon is ¹³C, so 1.1 % of molecules show a ¹H–¹³C coupling. Their lines appear as small <b>satellites</b> either side of the main peak. The rest of the molecules give the uncoupled peak.</p>
     <p>For metals like Pt (33.8 % ¹⁹⁵Pt) or Sn (two active isotopes, ¹¹⁷Sn and ¹¹⁹Sn) the satellites are big and easy to spot. They identify the element and its J.</p>
     <div class="eq">satellite share of the signal = 1 − (1 − p)ⁿ</div>
     <p class="eqnote">p: natural abundance of the active isotope · n: number of such positions in the molecule.</p>
@@ -281,7 +281,7 @@ svg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
     <p>Protons in the same environment give one signal. To find out whether two protons are equivalent, use the <b>replace-one-H test</b>: replace each one by a dummy group Z in turn and compare the two products.</p>
     <p><b>Identical</b> products: the protons are equivalent. <b>Mirror images</b> (enantiomers): still equivalent in a normal solvent. <b>Diastereomers</b>: the protons are <b>diastereotopic</b>. They have different shifts and split each other. This usually happens to a CH₂ group when the molecule has a stereocentre, and sometimes when it has none. The two shifts can also coincide by chance.</p>
     <div class="eq">same product or mirror image → one signal · diastereomer → two signals</div>
-    <p class="eqnote">Equal shifts are not the whole story. Protons that are chemically equivalent but couple differently to a neighbour are not <i>magnetically</i> equivalent, and the n + 1 rule then fails (see 4-chloroanisole).</p>
+    <p class="eqnote">Chemically equivalent protons can still couple differently to the same neighbour. They are then not <i>magnetically</i> equivalent, and the n + 1 rule fails (see 4-chloroanisole).</p>
     <div class="try"><b>Try this:</b> in 2-butanol, click Hₐ, then H<sub>b</sub>. Tick "pretend equivalent" to see the textbook quintet-like pattern, then untick it and widen the shift difference. Switch to ethyl acetate and 4-chloroanisole and compare the Z products.</div>
   </div>
   <div>
@@ -316,7 +316,7 @@ svg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
     <h2><span class="num">14</span>Reading a 2D map</h2>
     <p>A 2D spectrum is a map with a shift axis on each side. The ordinary 1D spectrum is drawn along the edges so you can see which signal each axis position belongs to.</p>
     <p>Every spot on the map is a <b>cross peak</b>: it says "the signal at this x-shift is connected to the signal at this y-shift". What "connected" means depends on the experiment: coupled protons (COSY), a proton and its own carbon (HSQC), or a proton and a carbon two or three bonds away (HMBC).</p>
-    <p>In a COSY both axes are ¹H, so every signal also appears on the <b>diagonal</b>, connected to itself. The diagonal tells you nothing new: the information is in the spots off the diagonal, which come in mirror-image pairs.</p>
+    <p>In a COSY both axes are ¹H, so every signal also appears on the <b>diagonal</b>, connected to itself. The diagonal adds nothing new. Read the spots off the diagonal instead; they come in mirror-image pairs.</p>
     <div class="try"><b>Try this:</b> click each spot. Follow the dashed lines up to the top spectrum and across to the side spectrum to find the two signals it connects, then find both protons on the structure.</div>
   </div>
   <div>
@@ -348,7 +348,7 @@ svg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
     <p><b>HSQC</b> (Heteronuclear Single Quantum Coherence) connects each proton to the atom it is directly bonded to, through the one-bond coupling (¹J<sub>CH</sub> ≈ 125–175 Hz). The x-axis is ¹H, the y-axis is ¹³C. Each C–H gives one spot.</p>
     <p>Carbons without hydrogens (C=O, quaternary carbons) give <b>no</b> HSQC peak. Two protons on one carbon at different shifts (a diastereotopic CH₂) give two spots at the same carbon shift.</p>
     <p>In an <b>edited HSQC</b>, CH₂ peaks have the opposite sign to CH and CH₃ peaks (here red vs blue), so you can count hydrogens on each carbon, like a DEPT-135 spectrum.</p>
-    <p>The same experiment works with other nuclei. A <b>¹H–¹⁵N HSQC</b> shows each N–H (amides, amines, indoles), and is the standard "fingerprint" spectrum of a protein, one spot per backbone N–H. ¹⁵N is only 0.37 % abundant, so detecting it through the attached proton is what makes it practical.</p>
+    <p>The same experiment works with other nuclei. A <b>¹H–¹⁵N HSQC</b> shows each N–H (amides, amines, indoles), and is the standard "fingerprint" spectrum of a protein, one spot per backbone N–H. ¹⁵N is only 0.37 % abundant, so the experiment detects it indirectly, through the far more sensitive attached proton.</p>
     <div class="try"><b>Try this:</b> in ethyl acetate, find the carbon with no spot. In 1-propanol, switch editing off and on and count which carbons are CH₂.</div>
   </div>
   <div>
@@ -362,7 +362,7 @@ svg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
 <section class="lesson" id="hmbc">
   <div class="txt">
     <h2><span class="num">17</span>HMBC: two and three bonds away</h2>
-    <p><b>HMBC</b> (Heteronuclear Multiple Bond Correlation) connects a proton to carbons <b>two or three bonds</b> away (²J<sub>CH</sub>, ³J<sub>CH</sub>, 0–8 Hz). One-bond peaks are mostly suppressed; any that leak through show up as wide doublets. Its big use is to cross atoms that have no hydrogens: a C=O, a quaternary carbon, an O or N in a chain. COSY and HSQC cannot see across them.</p>
+    <p><b>HMBC</b> (Heteronuclear Multiple Bond Correlation) connects a proton to carbons <b>two or three bonds</b> away (²J<sub>CH</sub>, ³J<sub>CH</sub>, 0–8 Hz). One-bond peaks are mostly suppressed; any that leak through show up as wide doublets. It is mostly used to link pieces across atoms that have no hydrogens, such as a C=O, a quaternary carbon, or an O or N in a chain. COSY and HSQC cannot see across those atoms.</p>
     <p>²J and ³J peaks look alike, and in aromatic rings ³J is usually the stronger. A ³J peak can be weak or missing when the H–C–C–C dihedral angle is about 60–90° (the Karplus relationship again), and occasional ⁴J peaks appear in conjugated systems.</p>
     <p><b>¹H–¹⁵N HMBC</b> works the same way and finds nitrogens two or three bonds from a proton, even nitrogens with no H. It is widely used to place the nitrogens in heterocycles.</p>
     <div class="try"><b>Try this:</b> in ethyl cinnamate, find the carbon at about 167 ppm (C=O). Which protons see it? They connect the ethyl group on one side to the alkene on the other. Tick "show HSQC peaks" to tell the one-bond peaks apart.</div>
@@ -396,6 +396,6 @@ svg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
 <footer>
   NMR-Explorer lessons · simulations run in your browser (first-order patterns, exact spin-Hamiltonian for lesson 10, exchange line shapes for lesson 8). Isotope data: IUPAC 2001 (Harris et al.). Solvent and impurity shifts: Fulmer et al., <i>Organometallics</i> 2010, 29, 2176 (to be re-checked before release). 2D lessons (14–18): spectra predicted by the explorer's method for fixed example molecules (contains information from nmrshiftdb2, www.nmrshiftdb.org; S. Kuhn, N. E. Schlörer, <i>Magn. Reson. Chem.</i> 2015, 53, 582); cross-peak intensities are qualitative. Inspired by and extending E. D. Doidge, <i>J. Chem. Educ.</i> 2025, 102, 4519. Code: MIT.
 </footer>
-<script defer src="lessons.bundle.js?v=my2fj1kj"></script>
+<script defer src="lessons.bundle.js?v=my2fqgjj"></script>
 </body>
 </html>
